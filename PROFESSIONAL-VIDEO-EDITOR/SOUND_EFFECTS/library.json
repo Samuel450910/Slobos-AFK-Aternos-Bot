@@ -1,0 +1,290 @@
+{
+  "whoosh_fast_1": {
+    "file": "whooshes/whoosh_fast_1.wav",
+    "category": "whooshes",
+    "peak": 0.2604,
+    "gain_db": 0,
+    "duration": 1.02,
+    "purpose": "transição rápida (whip, zoom, corte com movimento)",
+    "license": "CC0 — gerado proceduralmente pelo PVE"
+  },
+  "whoosh_fast_2": {
+    "file": "whooshes/whoosh_fast_2.wav",
+    "category": "whooshes",
+    "peak": 0.2088,
+    "gain_db": 0,
+    "duration": 0.96,
+    "purpose": "transição rápida — variação",
+    "license": "CC0 — gerado proceduralmente pelo PVE"
+  },
+  "whoosh_fast_3": {
+    "file": "whooshes/whoosh_fast_3.wav",
+    "category": "whooshes",
+    "peak": 0.325,
+    "gain_db": 0,
+    "duration": 1.1,
+    "purpose": "transição rápida — variação grave",
+    "license": "CC0 — gerado proceduralmente pelo PVE"
+  },
+  "whoosh_soft_1": {
+    "file": "whooshes/whoosh_soft_1.wav",
+    "category": "whooshes",
+    "peak": 0.495,
+    "gain_db": -4,
+    "duration": 1.5,
+    "purpose": "dissolve, transição suave",
+    "license": "CC0 — gerado proceduralmente pelo PVE"
+  },
+  "whoosh_soft_2": {
+    "file": "whooshes/whoosh_soft_2.wav",
+    "category": "whooshes",
+    "peak": 0.55,
+    "gain_db": -4,
+    "duration": 1.7,
+    "purpose": "dissolve — variação",
+    "license": "CC0 — gerado proceduralmente pelo PVE"
+  },
+  "whoosh_long_1": {
+    "file": "whooshes/whoosh_long_1.wav",
+    "category": "whooshes",
+    "peak": 0.91,
+    "gain_db": -1,
+    "duration": 1.9,
+    "purpose": "mudança de assunto/capítulo",
+    "license": "CC0 — gerado proceduralmente pelo PVE"
+  },
+  "whoosh_dark_1": {
+    "file": "whooshes/whoosh_dark_1.wav",
+    "category": "whooshes",
+    "peak": 0.6,
+    "gain_db": 0,
+    "duration": 1.6,
+    "purpose": "transição de terror/suspense",
+    "license": "CC0 — gerado proceduralmente pelo PVE"
+  },
+  "swoosh_up_1": {
+    "file": "whooshes/swoosh_up_1.wav",
+    "category": "whooshes",
+    "peak": 0.4,
+    "gain_db": -1,
+    "duration": 1.1,
+    "purpose": "subida, revelação, animação",
+    "license": "CC0 — gerado proceduralmente pelo PVE"
+  },
+  "impact_punch_1": {
+    "file": "impacts/impact_punch_1.wav",
+    "category": "impacts",
+    "peak": 0.004,
+    "gain_db": 0,
+    "duration": 1.5,
+    "purpose": "punch-in / impacto de ação",
+    "license": "CC0 — gerado proceduralmente pelo PVE"
+  },
+  "impact_punch_2": {
+    "file": "impacts/impact_punch_2.wav",
+    "category": "impacts",
+    "peak": 0.004,
+    "gain_db": 0,
+    "duration": 1.4,
+    "purpose": "impacto — variação seca",
+    "license": "CC0 — gerado proceduralmente pelo PVE"
+  },
+  "bass_hit_1": {
+    "file": "impacts/bass_hit_1.wav",
+    "category": "impacts",
+    "peak": 0.004,
+    "gain_db": 0,
+    "duration": 1.9,
+    "purpose": "ênfase dramática (tinta vermelha)",
+    "license": "CC0 — gerado proceduralmente pelo PVE"
+  },
+  "sub_drop_1": {
+    "file": "impacts/sub_drop_1.wav",
+    "category": "impacts",
+    "peak": 0.005,
+    "gain_db": 0,
+    "duration": 1.4,
+    "purpose": "queda grave cinematográfica",
+    "license": "CC0 — gerado proceduralmente pelo PVE"
+  },
+  "flash_hit_1": {
+    "file": "impacts/flash_hit_1.wav",
+    "category": "impacts",
+    "peak": 0.002,
+    "gain_db": -2,
+    "duration": 2.3,
+    "purpose": "flash branco",
+    "license": "CC0 — gerado proceduralmente pelo PVE"
+  },
+  "stinger_1": {
+    "file": "suspense/stinger_1.wav",
+    "category": "suspense",
+    "peak": 0.004,
+    "gain_db": 0,
+    "duration": 4.7,
+    "purpose": "susto / stinger de terror",
+    "license": "CC0 — gerado proceduralmente pelo PVE"
+  },
+  "heartbeat_1": {
+    "file": "suspense/heartbeat_1.wav",
+    "category": "suspense",
+    "peak": 0.0,
+    "gain_db": -2,
+    "duration": 1.0,
+    "purpose": "tensão (batimento)",
+    "license": "CC0 — gerado proceduralmente pelo PVE"
+  },
+  "riser_short_1": {
+    "file": "risers/riser_short_1.wav",
+    "category": "risers",
+    "peak": 1.4775,
+    "gain_db": -2,
+    "duration": 1.5,
+    "purpose": "antecipação curta antes de título/revelação",
+    "license": "CC0 — gerado proceduralmente pelo PVE"
+  },
+  "riser_long_1": {
+    "file": "risers/riser_long_1.wav",
+    "category": "risers",
+    "peak": 3.4475,
+    "gain_db": -2,
+    "duration": 3.5,
+    "purpose": "antecipação longa (terror/cinemático)",
+    "license": "CC0 — gerado proceduralmente pelo PVE"
+  },
+  "glitch_1": {
+    "file": "glitches/glitch_1.wav",
+    "category": "glitches",
+    "peak": 0.0,
+    "gain_db": -2,
+    "duration": 0.36,
+    "purpose": "transição glitch / erro",
+    "license": "CC0 — gerado proceduralmente pelo PVE"
+  },
+  "glitch_2": {
+    "file": "glitches/glitch_2.wav",
+    "category": "glitches",
+    "peak": 0.0,
+    "gain_db": -2,
+    "duration": 0.28,
+    "purpose": "glitch — variação",
+    "license": "CC0 — gerado proceduralmente pelo PVE"
+  },
+  "pop_1": {
+    "file": "ui/pop_1.wav",
+    "category": "ui",
+    "peak": 0.003,
+    "gain_db": 0,
+    "duration": 0.39,
+    "purpose": "entrada de texto/CTA/sticker",
+    "license": "CC0 — gerado proceduralmente pelo PVE"
+  },
+  "pop_2": {
+    "file": "ui/pop_2.wav",
+    "category": "ui",
+    "peak": 0.003,
+    "gain_db": 0,
+    "duration": 0.37,
+    "purpose": "pop de ênfase — variação aguda",
+    "license": "CC0 — gerado proceduralmente pelo PVE"
+  },
+  "click_1": {
+    "file": "ui/click_1.wav",
+    "category": "ui",
+    "peak": 0.0,
+    "gain_db": 0,
+    "duration": 0.06,
+    "purpose": "clique de interface",
+    "license": "CC0 — gerado proceduralmente pelo PVE"
+  },
+  "counter_tick_1": {
+    "file": "ui/counter_tick_1.wav",
+    "category": "ui",
+    "peak": 0.0,
+    "gain_db": -3,
+    "duration": 1.6,
+    "purpose": "contador numérico subindo",
+    "license": "CC0 — gerado proceduralmente pelo PVE"
+  },
+  "ding_1": {
+    "file": "ui/ding_1.wav",
+    "category": "ui",
+    "peak": 0.0,
+    "gain_db": -2,
+    "duration": 2.2,
+    "purpose": "acerto, conquista",
+    "license": "CC0 — gerado proceduralmente pelo PVE"
+  },
+  "typekey_1": {
+    "file": "ui/typekey_1.wav",
+    "category": "ui",
+    "peak": 0.0,
+    "gain_db": -4,
+    "duration": 0.05,
+    "purpose": "letra digitada (typewriter)",
+    "license": "CC0 — gerado proceduralmente pelo PVE"
+  },
+  "shutter_1": {
+    "file": "ui/shutter_1.wav",
+    "category": "ui",
+    "peak": 0.0,
+    "gain_db": -2,
+    "duration": 0.25,
+    "purpose": "foto / print",
+    "license": "CC0 — gerado proceduralmente pelo PVE"
+  },
+  "error_buzz_1": {
+    "file": "ui/error_buzz_1.wav",
+    "category": "ui",
+    "peak": 0.0,
+    "gain_db": -4,
+    "duration": 0.35,
+    "purpose": "erro / negação (humor)",
+    "license": "CC0 — gerado proceduralmente pelo PVE"
+  },
+  "boing_1": {
+    "file": "comedy/boing_1.wav",
+    "category": "comedy",
+    "peak": 0.004,
+    "gain_db": -2,
+    "duration": 0.75,
+    "purpose": "humor, queda, mola",
+    "license": "CC0 — gerado proceduralmente pelo PVE"
+  },
+  "cartoon_bonk_1": {
+    "file": "comedy/cartoon_bonk_1.wav",
+    "category": "comedy",
+    "peak": 0.0,
+    "gain_db": -2,
+    "duration": 0.35,
+    "purpose": "batida cômica",
+    "license": "CC0 — gerado proceduralmente pelo PVE"
+  },
+  "slide_whistle_up_1": {
+    "file": "comedy/slide_whistle_up_1.wav",
+    "category": "comedy",
+    "peak": 0.4,
+    "gain_db": -4,
+    "duration": 0.8,
+    "purpose": "subida cômica",
+    "license": "CC0 — gerado proceduralmente pelo PVE"
+  },
+  "slide_whistle_down_1": {
+    "file": "comedy/slide_whistle_down_1.wav",
+    "category": "comedy",
+    "peak": 0.4,
+    "gain_db": -4,
+    "duration": 0.8,
+    "purpose": "queda cômica",
+    "license": "CC0 — gerado proceduralmente pelo PVE"
+  },
+  "room_tone_1": {
+    "file": "ambience/room_tone_1.wav",
+    "category": "ambience",
+    "peak": 0.0,
+    "gain_db": 0,
+    "duration": 10.0,
+    "purpose": "ambiência de sala (preenche cortes secos)",
+    "license": "CC0 — gerado proceduralmente pelo PVE"
+  }
+}

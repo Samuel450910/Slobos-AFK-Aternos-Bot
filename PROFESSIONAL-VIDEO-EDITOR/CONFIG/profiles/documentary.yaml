@@ -1,0 +1,23 @@
+name: DOCUMENTARY
+description: Informativo — ritmo da narração, gráficos e contadores, títulos de seção, legendas por frase. (extensão — sem referência direta; usa gráficos de 17cc)
+based_on: [17cc4aa3]
+pacing: {max_static: 6.0, min_silence: 0.8, keep_pause: 0.25, cut_fillers: true}
+reframe: auto
+zoom:
+  drift: 0.035
+  emphasis_punch: {enabled: true, scale: [1.06, 1.1], frames_in: 10, hold: 1.2, frames_out: 14, motion_blur: false}
+transitions:
+  topic_change: {pool: [blur, light_leak], frames: 12}
+  overlap: {pool: [fade, fadeblack], duration: 0.6}
+  overlap_on: topic_change
+  max_per_min: 5
+  min_gap: 5
+captions: {style: documentary, words_per_chunk: 7, max_chars: 38, position: lower}
+graphics: {number_counter: true, section_titles: true}
+sfx:
+  transition: [whoosh_soft_1, whoosh_soft_2]
+  emphasis: []
+  gain_db: -14
+color: {lut: doc_neutral, strength: 0.5, contrast: 1.03, saturation: 0.98, vignette: 0.1}
+moments: {emphasis_min_gap: 6}
+audio: {music_gain_db: -12, music_duck_db: -10}

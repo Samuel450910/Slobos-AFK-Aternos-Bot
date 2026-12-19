@@ -1,0 +1,144 @@
+# Caption/typography presets. Sizes are fractions of the canvas HEIGHT (vertical) or WIDTH*0.5625 (horizontal),
+# so they scale to any resolution. Colours are RGB hex. Animations are implemented in pve/render/captions.py.
+# Animations: pop (scale overshoot), bounce, fade, slide_up, blur_in, typewriter, karaoke (word highlight sweep)
+
+bold_pop:            # 17cc 0.0–0.8 s: palavra-a-palavra, sans black, branco + contorno preto
+  font: Montserrat Black
+  size: 0.064
+  color: "FFFFFF"
+  outline: "000000"
+  outline_w: 0.0055
+  shadow: 0.003
+  shadow_color: "000000"
+  shadow_alpha: 0.55
+  highlight: "FFE600"        # current/emphasis word
+  emphasis_scale: 1.28
+  emphasis_colors: ["3CFF6E", "36D8FF", "B65CFF", "FF4FD8"]   # 17cc "+ RÁPIDO" gradient family
+  animation: pop
+  active_word: true          # highlight the word being spoken inside the chunk
+  uppercase: false
+
+clean_bold:          # neutro, legível
+  font: Montserrat
+  bold: true
+  size: 0.05
+  color: "FFFFFF"
+  outline: "000000"
+  outline_w: 0.0045
+  shadow: 0.002
+  shadow_alpha: 0.5
+  highlight: "FFD400"
+  emphasis_scale: 1.15
+  animation: fade
+  active_word: false
+
+gameplay_condensed:  # c290/085f: condensada na base, contorno fino
+  font: Anton
+  size: 0.054
+  color: "FFFFFF"
+  outline: "000000"
+  outline_w: 0.004
+  shadow: 0.0
+  highlight: "FFE14D"
+  emphasis_scale: 1.2
+  animation: pop
+  active_word: true
+  uppercase: false
+
+hook_top:            # 570c "USANDO XRAY" / eb9b "pov:" — título de gancho
+  font: Poppins Black
+  size: 0.05
+  color: "FFFFFF"
+  outline: "000000"
+  outline_w: 0.006
+  shadow: 0.004
+  shadow_alpha: 0.6
+  highlight: "FFE600"
+  animation: pop
+  uppercase: true
+
+title_card:          # c290 "PLAYING RESORT TYCOON 2" — condensada com glow sobre preto
+  font: Bebas Neue
+  size: 0.075
+  color: "FFFFFF"
+  outline: "FFFFFF"
+  outline_w: 0.0
+  glow: true
+  glow_color: "9FD8FF"
+  animation: blur_in
+  uppercase: true
+
+cinematic_serif:
+  font: DM Serif Display
+  size: 0.036
+  color: "F4EFE6"
+  outline: "000000"
+  outline_w: 0.0015
+  shadow: 0.002
+  shadow_alpha: 0.7
+  highlight: "F4EFE6"
+  emphasis_scale: 1.0
+  animation: fade
+  active_word: false
+
+documentary:
+  font: Montserrat
+  bold: true
+  size: 0.040
+  color: "FFFFFF"
+  outline: "000000"
+  outline_w: 0.0025
+  box: true
+  box_color: "000000"
+  box_alpha: 0.45
+  highlight: "FFC94D"
+  emphasis_scale: 1.0
+  animation: fade
+  active_word: false
+
+cartoon_bounce:      # d54d — divertida, colorida
+  font: Luckiest Guy
+  size: 0.062
+  color: "FFFFFF"
+  outline: "1A1A1A"
+  outline_w: 0.006
+  shadow: 0.005
+  shadow_alpha: 0.7
+  highlight: "FF5CA8"
+  emphasis_colors: ["FFD23F", "3BCEAC", "EE4266", "5C7CFA"]
+  emphasis_scale: 1.25
+  animation: bounce
+  active_word: true
+
+horror_type:
+  font: Special Elite
+  size: 0.04
+  color: "E8E2D6"
+  outline: "000000"
+  outline_w: 0.003
+  shadow: 0.004
+  shadow_alpha: 0.85
+  highlight: "C81E1E"
+  emphasis_scale: 1.1
+  animation: typewriter
+  active_word: false
+
+cta:                 # chamada final
+  font: Poppins Black
+  size: 0.062
+  color: "FFFFFF"
+  outline: "000000"
+  outline_w: 0.006
+  highlight: "FF2D55"
+  animation: bounce
+  uppercase: true
+
+timeskip_card:       # 085f "A FEW MOMENTS LATER" — padrão de linguagem, arte própria
+  font: Bangers
+  size: 0.09
+  color: "FFE14D"
+  outline: "1B2BB8"
+  outline_w: 0.008
+  shadow: 0.006
+  animation: pop
+  uppercase: true

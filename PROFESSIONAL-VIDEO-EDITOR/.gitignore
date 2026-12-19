@@ -1,0 +1,31 @@
+# --- environment (recreated by SCRIPTS/install.sh)
+.venv/
+TEMPLATES/remotion/node_modules/
+TEMPLATES/remotion/out/
+__pycache__/
+*.pyc
+
+# --- caches, user projects and renders (never committed: user media / third-party references)
+CACHE/*
+!CACHE/.gitkeep
+PROJECTS/*
+!PROJECTS/.gitkeep
+EXPORTS/*
+!EXPORTS/.gitkeep
+
+# --- generated assets (rebuilt in ~15 s by SCRIPTS/build_assets.py; catalogs *.json are kept)
+SOUND_EFFECTS/**/*.wav
+MUSIC/beds/*.wav
+MUSIC/user/*
+!MUSIC/user/README.md
+EFFECTS/luts/*.cube
+OVERLAYS/textures/*.png
+OVERLAYS/textures/*.jpg
+OVERLAYS/clips/*.mov
+OVERLAYS/clips/*.mp4
+TRANSITIONS/previews/
+PRESETS/previews/
+
+# --- downloaded models (fetched + sha256-checked by SCRIPTS/install.sh)
+ASSETS/models/*.caffemodel
+ASSETS/models/rnnoise/

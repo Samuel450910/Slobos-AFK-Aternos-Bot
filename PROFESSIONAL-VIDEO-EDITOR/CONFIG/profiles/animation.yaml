@@ -1,0 +1,21 @@
+name: ANIMATION 2D/3D
+description: Animação — continuidade visual, flashes, zoom-through, glow, legendas coloridas com bounce, SFX cartunescos. (base: d54d7a7d)
+based_on: [d54d7a7d]
+pacing: {max_static: 4.0, min_silence: 0.9, keep_pause: 0.2}
+reframe: fit_blur
+zoom:
+  drift: 0.02
+  emphasis_punch: {enabled: true, scale: [1.1, 1.2], frames_in: 5, hold: 0.5, frames_out: 8}
+transitions:
+  topic_change: {pool: [flash_white, zoom_in, spin], frames: 9}
+  scene_cut: {pool: [flash_white, zoom_in], frames: 6}
+  overlap: {pool: [circleopen, radial, smoothup], duration: 0.45}
+  overlap_on: scene_cut
+looks: {glow: 0.25}
+captions: {style: cartoon_bounce, words_per_chunk: 3, max_chars: 18}
+sfx:
+  emphasis: [boing_1, pop_2]
+  transition: [swoosh_up_1, whoosh_fast_1]
+  impact: [cartoon_bonk_1, impact_punch_1]
+  gain_db: -9
+color: {lut: vivid_pop, strength: 0.3, saturation: 1.05}

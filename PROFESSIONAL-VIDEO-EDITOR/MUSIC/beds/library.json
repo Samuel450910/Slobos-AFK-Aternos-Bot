@@ -1,0 +1,17 @@
+{
+  "drone_dark": {
+    "file": "beds/drone_dark.wav",
+    "description": "Drone escuro de tensão (HORROR)",
+    "license": "CC0 — gerado proceduralmente pelo PVE"
+  },
+  "pad_soft": {
+    "file": "beds/pad_soft.wav",
+    "description": "Pad harmônico suave (CINEMATIC/DOCUMENTARY)",
+    "license": "CC0 — gerado proceduralmente pelo PVE"
+  },
+  "beat_upbeat": {
+    "file": "beds/beat_upbeat.wav",
+    "description": "Batida simples 110 BPM (teste de beat-sync / ENTERTAINMENT)",
+    "license": "CC0 — gerado proceduralmente pelo PVE"
+  }
+}

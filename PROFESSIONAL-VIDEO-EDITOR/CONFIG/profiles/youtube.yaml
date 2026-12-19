@@ -1,0 +1,10 @@
+name: YOUTUBE
+description: Plataforma horizontal 16:9 — vídeo mais longo, ritmo menos agressivo, legendas de 2 linhas na base, títulos de seção.
+canvas: {aspect: "16:9"}
+pacing: {min_silence: 0.6}
+transitions: {max_per_min: 6}
+captions: {words_per_chunk: 6, max_chars: 40, position: lower}
+graphics: {section_titles: true}
+hook: {enabled: false}
+cta: {enabled: true, text_pt: "INSCREVA-SE", text_en: "SUBSCRIBE", duration: 2.5}
+export_default: youtube_1080p

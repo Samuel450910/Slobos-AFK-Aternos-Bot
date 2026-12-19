@@ -1,0 +1,7 @@
+name: SHORTS
+description: Plataforma vertical 9:16 (TikTok, Reels, Shorts) — gancho em ≤1 s, legenda grande no terço médio, CTA final.
+canvas: {aspect: "9:16"}
+hook: {enabled: true, duration: 2.2, style: hook_top}
+cta: {enabled: true, text_pt: "SEGUE PRA PARTE 2", text_en: "FOLLOW FOR PART 2", duration: 1.8}
+captions: {position: auto}
+export_default: shorts_1080p

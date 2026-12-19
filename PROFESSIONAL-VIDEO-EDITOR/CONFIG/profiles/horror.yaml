@@ -1,0 +1,30 @@
+name: HORROR
+description: Suspense — pausas preservadas, push-ins lentos, escuridão, grão, drones, risers e stingers. (base: 570c 22.6–34 s + convenções do gênero)
+based_on: [570c6eb4]
+pacing: {min_silence: 1.4, keep_pause: 0.45, dramatic_pause_keep: 1.2}
+reframe: auto
+zoom:
+  drift: 0.07
+  emphasis_punch: {enabled: false}
+  impact_punch: {enabled: true, scale: 1.25, frames_in: 2, hold: 0.2, frames_out: 12, motion_blur: true}
+shake: {on_impacts: true, intensity: 7, duration: 0.35}
+transitions:
+  topic_change: {pool: [glitch, blur], frames: 10}
+  scene_cut: {pool: [glitch], frames: 5}
+  overlap: {pool: [fadeblack, fade], duration: 1.0}
+  overlap_on: topic_change
+  max_per_min: 4
+  min_gap: 6
+looks:
+  emphasis_tint: {enabled: true, color: [180, 0, 0], strength: 0.45, duration: 0.2, max_per_min: 1}
+  chromatic: 0.0
+captions: {style: horror_type, words_per_chunk: 4, max_chars: 24, position: lower}
+sfx:
+  transition: [whoosh_dark_1]
+  impact: [stinger_1, sub_drop_1]
+  title: [riser_long_1]
+  tint: [stinger_1]
+  gain_db: -10
+color: {lut: horror_cold, strength: 0.75, contrast: 1.1, saturation: 0.75, grain: 0.07, vignette: 0.45}
+audio: {music_duck_db: -8, music_gain_db: -7}
+music_bed: drone_dark

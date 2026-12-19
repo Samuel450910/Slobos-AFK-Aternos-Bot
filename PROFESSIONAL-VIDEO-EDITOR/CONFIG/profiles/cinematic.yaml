@@ -1,0 +1,24 @@
+name: CINEMATIC
+description: Estética cinematográfica — movimentos suaves, dissolves, color grading teal/orange, grão e vinheta. (extensão — sem referência direta)
+based_on: []
+pacing: {min_silence: 1.6, keep_pause: 0.4}
+reframe: auto
+zoom:
+  drift: 0.05
+  emphasis_punch: {enabled: false}
+  impact_punch: {enabled: false}
+transitions:
+  topic_change: {pool: [blur], frames: 14}
+  scene_cut: {pool: [], frames: 0}
+  overlap: {pool: [fade, fadeblack, smoothleft], duration: 0.8}
+  overlap_on: topic_change
+  max_per_min: 4
+  min_gap: 5
+looks: {glow: 0.18}
+captions: {style: cinematic_serif, words_per_chunk: 6, max_chars: 32, position: lower}
+sfx:
+  transition: [whoosh_soft_1, whoosh_soft_2]
+  impact: [sub_drop_1]
+  gain_db: -14
+color: {lut: teal_orange, strength: 0.7, contrast: 1.06, saturation: 0.95, grain: 0.035, vignette: 0.28, sharpen: 0.15}
+audio: {music_duck_db: -8, music_gain_db: -6}

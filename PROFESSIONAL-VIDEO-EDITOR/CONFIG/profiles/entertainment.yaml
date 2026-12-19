@@ -1,0 +1,26 @@
+name: ENTERTAINMENT
+description: Edição dinâmica — cortes rápidos, zooms de ênfase, legendas palavra-a-palavra, pops sonoros.
+based_on: [17cc4aa3, eb9bc8a5]
+pacing: {max_static: 3.2, min_silence: 0.32, keep_pause: 0.09, cut_fillers: true}
+reframe: auto
+zoom:
+  jumpcut_alternate: [1.0, 1.1]          # hides jump cuts
+  drift: 0.025
+  emphasis_punch: {enabled: true, scale: [1.12, 1.22], frames_in: 4, hold: 0.55, frames_out: 9}
+  impact_punch: {enabled: true, scale: 1.3}
+shake: {on_impacts: true, intensity: 9, duration: 0.25}
+transitions:
+  topic_change: {pool: [whip_left, whip_right, zoom_in, light_leak, flash_white, spin, velocity], frames: 9}
+  scene_cut: {pool: [whip_up, zoom_in, blur, rgb_split], frames: 7}
+  max_per_min: 10
+  min_gap: 2.5
+looks:
+  emphasis_tint: {enabled: true, color: [255, 35, 35], strength: 0.5, duration: 0.3, max_per_min: 1}
+  chromatic: 0.0
+captions: {style: bold_pop, words_per_chunk: 2, max_chars: 16, uppercase: false}
+graphics: {number_counter: true}
+sfx:
+  emphasis: [pop_1, pop_2, click_1]
+  gain_db: -8
+color: {lut: vivid_pop, strength: 0.4, contrast: 1.04, saturation: 1.06, vignette: 0.12}
+moments: {emphasis_min_gap: 2.6}

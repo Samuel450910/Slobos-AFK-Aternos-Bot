@@ -1,0 +1,62 @@
+# Defaults inherited by every profile. Values were derived from REFERENCE_STYLE_BIBLE.md §3 and §6.
+pacing:
+  cut_silences: true
+  min_silence: 0.45        # pauses longer than this (s) are removed
+  keep_pause: 0.12         # air kept on each side of a cut (s)
+  cut_fillers: false       # remove isolated "uh/um/hum/éé"
+  dramatic_pause_keep: 0.0 # if > 0, pauses after questions are kept up to this length
+  max_static: 0            # if > 0, insert a subtle punch when nothing changes on screen for this long (s)
+reframe: auto              # auto | face_track | fit_blur | fit_black | center_crop | none
+zoom:
+  jumpcut_alternate: [1.0, 1.0]
+  drift: 0.0               # slow push-in per segment (fraction of scale)
+  emphasis_punch: {enabled: false, scale: [1.1, 1.2], frames_in: 4, hold: 0.6, frames_out: 8, motion_blur: true}
+  impact_punch: {enabled: false, scale: 1.3, frames_in: 3, hold: 0.25, frames_out: 6, motion_blur: true}
+shake: {on_impacts: false, intensity: 8, duration: 0.28}
+transitions:
+  topic_change: {pool: [], frames: 8}
+  scene_cut: {pool: [], frames: 6}
+  overlap: {pool: [], duration: 0.5}   # ffmpeg xfade transitions (require overlap)
+  overlap_on: none          # none | topic_change | scene_cut
+  max_per_min: 8
+  min_gap: 2.0
+looks:                      # narrative colour "punctuation" (Style Bible §3.3)
+  emphasis_tint: {enabled: false, color: [255, 40, 40], strength: 0.55, duration: 0.35, max_per_min: 1}
+  irony_bw: {enabled: false}
+  glow: 0.0
+  chromatic: 0.0
+captions:
+  enabled: true
+  style: clean_bold
+  words_per_chunk: 3
+  max_chars: 22
+  uppercase: false
+  highlight_emphasis: true
+  position: auto            # auto | lower | center | upper
+graphics:
+  number_counter: false     # animated counter when a number is spoken (17cc 7.7 s)
+  section_titles: false
+sfx:
+  enabled: true
+  transition: [whoosh_fast_1, whoosh_fast_2, whoosh_fast_3]
+  overlap_transition: [whoosh_soft_1, whoosh_soft_2]
+  emphasis: []
+  impact: [impact_punch_1, impact_punch_2]
+  topic: [whoosh_long_1]
+  flash: [flash_hit_1]
+  glitch: [glitch_1, glitch_2]
+  tint: [bass_hit_1]
+  title: [riser_short_1]
+  gain_db: -9
+color: {lut: neutral_clean, strength: 0.0, contrast: 1.0, saturation: 1.0, grain: 0.0, vignette: 0.0, sharpen: 0.25}
+audio:
+  denoise: light            # none | light | strong
+  voice_eq: true
+  compress: true
+  music_gain_db: -10        # music loudness vs voice when nobody speaks (LU)
+  music_duck_db: -10        # extra attenuation under speech -> music sits ~20 LU under the voice
+  target_lufs: -14
+  true_peak: -1.0
+hook: {enabled: false}
+cta: {enabled: false}
+moments: {emphasis_min_gap: 3.0}

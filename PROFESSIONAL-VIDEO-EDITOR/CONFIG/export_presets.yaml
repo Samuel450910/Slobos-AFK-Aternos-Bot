@@ -1,0 +1,10 @@
+# Export presets. Rule: never upscale beyond what the source supports (see pve/render/export.py: choose_canvas).
+# CRF values target visually lossless delivery before platform re-encode.
+shorts_1080p:   {aspect: "9:16", height: 1920, codec: h264, crf: 17, preset: slow, profile: high, level: "4.2", audio_kbps: 320, maxrate: 20M, bufsize: 40M}
+shorts_1440p:   {aspect: "9:16", height: 2560, codec: h264, crf: 17, preset: slow, profile: high, level: "5.1", audio_kbps: 320, maxrate: 35M, bufsize: 70M}
+shorts_4k:      {aspect: "9:16", height: 3840, codec: h265, crf: 20, preset: slow, audio_kbps: 320, maxrate: 50M, bufsize: 100M}
+youtube_1080p:  {aspect: "16:9", height: 1080, codec: h264, crf: 17, preset: slow, profile: high, level: "4.2", audio_kbps: 320, maxrate: 20M, bufsize: 40M}
+youtube_1440p:  {aspect: "16:9", height: 1440, codec: h264, crf: 17, preset: slow, profile: high, level: "5.1", audio_kbps: 320, maxrate: 30M, bufsize: 60M}
+youtube_4k:     {aspect: "16:9", height: 2160, codec: h265, crf: 20, preset: slow, audio_kbps: 320, maxrate: 60M, bufsize: 120M}
+square_1080p:   {aspect: "1:1", height: 1080, codec: h264, crf: 17, preset: slow, profile: high, level: "4.2", audio_kbps: 320, maxrate: 20M, bufsize: 40M}
+draft:          {aspect: source, height: 720, codec: h264, crf: 23, preset: veryfast, profile: high, audio_kbps: 192}
