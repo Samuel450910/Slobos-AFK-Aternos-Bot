@@ -29,8 +29,10 @@ from pve.probe import probe  # noqa: E402
 from pve.render import assemble, audio, captions, engine, export  # noqa: E402
 from pve.util import EXPORTS, PROJECTS, load_json, log, save_json  # noqa: E402
 
-PROFILES = ["entertainment", "gameplay", "cinematic", "documentary", "animation", "horror"]
 PLATFORMS = ["shorts", "youtube"]
+# every CONFIG/profiles/*.yaml is a content profile (copy one to create your own preset)
+PROFILES = sorted(p.stem for p in (Path(__file__).resolve().parents[1] / "CONFIG" / "profiles").glob("*.yaml")
+                  if not p.stem.startswith("_") and p.stem not in PLATFORMS)
 
 
 def analyze(src: Path, proj: Path, args) -> dict:
@@ -71,6 +73,8 @@ def main() -> None:
     ap.add_argument("--plan-only", action="store_true")
     ap.add_argument("--from-plan", action="store_true", help="reuse PROJECTS/<name>/plan.json")
     ap.add_argument("--seed", type=int, default=7)
+    ap.add_argument("--recipe", action="append", default=[], metavar="NOME@SEG[:DUR]",
+                    help="aplica uma receita de PRESETS/recipes.yaml no instante dado do vídeo final (repetível)")
     args = ap.parse_args()
 
     src = args.input.resolve()
@@ -112,6 +116,14 @@ def main() -> None:
             plan["music"]["offset"] = align_music(plan)
         save_json(plan, plan_path)
         (proj / "plan.md").write_text(planner.plan_markdown(plan, ct | {"content": content}), encoding="utf-8")
+    done = []
+    if args.recipe:
+        from pve import recipes
+        done = recipes.apply(plan, args.recipe, seed=args.seed)
+    if done:
+        log(f"recipes: {', '.join(done)}")
+        save_json(plan, plan_path)
+        (proj / "plan.md").write_text(planner.plan_markdown(plan, ct | {"content": content}), encoding="utf-8")
     log(f"plan -> {proj / 'plan.md'}")
     if args.plan_only:
         return
@@ -126,6 +138,10 @@ def main() -> None:
     mix = audio.mix(plan, assembled, work)
     EXPORTS.mkdir(exist_ok=True)
     out = EXPORTS / f"{name}_{content}_{platform}_{plan['canvas']['h']}p.mp4"
+    if plan.get("motion_overlays"):
+        from pve import motion
+        if motion.render_plan_overlays(plan, work):
+            save_json(plan, plan_path)
     export.export(plan, fxv, mix, ass, out, preset)
     rep = qc.review(out, plan, A["probe"], export.presets()[preset], cap_stats)
     save_json(rep, proj / "qc.json")

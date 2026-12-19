@@ -41,10 +41,11 @@ def review(out: Path, plan: dict, src_info: dict, preset: dict, cap_stats: dict)
         warn.append(f"Loudness {loud['lufs']} LUFS fora do alvo {tgt}")
     else:
         ok.append(f"Loudness {loud['lufs']} LUFS (alvo {tgt})")
-    if loud["true_peak"] is not None and loud["true_peak"] > -0.5:
-        warn.append(f"True peak alto: {loud['true_peak']} dBFS")
+    tp_max = plan["audio"].get("true_peak", -1.0)
+    if loud["true_peak"] is not None and loud["true_peak"] > tp_max + 0.2:
+        warn.append(f"True peak alto: {loud['true_peak']} dBTP (máx {tp_max})")
     else:
-        ok.append(f"True peak {loud['true_peak']} dBFS")
+        ok.append(f"True peak {loud['true_peak']} dBTP (máx {plan['audio'].get('true_peak', -1.0)})")
     if info["fps"] > src_info["fps"] + 0.5:
         warn.append("FPS acima da fonte")
     else:

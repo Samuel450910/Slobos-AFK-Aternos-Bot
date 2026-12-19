@@ -1,0 +1,147 @@
+# Catálogo de transições do PVE. Cada uma tem PROPÓSITO — o planner escolhe pelo tipo de momento
+# (mudança de assunto / corte de cena / mudança de clima), nunca aleatoriamente, e não repete a mesma
+# em sequência (escolha "menos usada primeiro").
+#
+# cut_point: acontecem NO corte (metade antes, metade depois) e não mudam a duração do vídeo.
+#            Implementação: SCRIPTS/pve/render/fx.py (TRANSITIONS). Sempre com SFX alinhado ao corte.
+# overlap:   cross-transitions do FFmpeg (xfade) que sobrepõem os dois planos; só em junções entre
+#            trechos mantidos (pausa removida). Encurtam o vídeo em `duration`.
+# Preview de todas: .venv/bin/python SCRIPTS/preview_transitions.py  -> TRANSITIONS/previews/_sheet.jpg
+# "ref" aponta a técnica no REFERENCE_STYLE_BIBLE.md (§3.2); "extensão" = não aparece nas referências,
+# existe para perfis que o briefing pediu (cinematic/documentary/horror) e é usada com parcimônia.
+
+cut_point:
+  flash_white:
+    purpose: impacto, revelação, salto de tempo curto
+    frames: 6
+    sfx: [flash_hit, impact]
+    ref: "c290 2.0–2.6 s / 47.4 s, d54d 4.6 s, 085f 0.0 s — flash/dip to white de 2–6 frames"
+    used_by: [entertainment, gameplay, animation]
+  flash_black:
+    purpose: pausa dramática, corte de capítulo
+    frames: 8
+    sfx: [bass_hit, sub_drop]
+    ref: "570c 17.4 s / c290 16.1 s — corte para cartão preto (versão animada)"
+    used_by: []
+  zoom_in:
+    purpose: avançar / entrar no assunto, energia crescente
+    frames: 8
+    sfx: [whoosh_fast]
+    ref: "c290 2.4–2.9 s, 7.7 s, 12.9 s — zoom-through com blur radial"
+    used_by: [entertainment, gameplay, animation]
+  zoom_out:
+    purpose: recuar, revelar contexto, encerrar bloco
+    frames: 9
+    sfx: [whoosh_reverse]
+    ref: "17cc 2.4–2.7 s e 5.4 s — zoom-out desfocado saindo de close extremo"
+    used_by: []
+  whip_left:
+    purpose: passagem rápida para o próximo ponto (sequência)
+    frames: 8
+    sfx: [whoosh_fast]
+    ref: "17cc 3.7–4.2 s, 5.1–5.3 s — whip pan com blur direcional"
+    used_by: [entertainment, gameplay]
+  whip_right:
+    purpose: voltar / contraponto
+    frames: 8
+    sfx: [whoosh_fast]
+    ref: "17cc 3.7–4.2 s (direção oposta)"
+    used_by: [entertainment]
+  whip_up:
+    purpose: subir de nível, revelação
+    frames: 7
+    sfx: [whoosh_fast, riser_short]
+    ref: "17cc whip pan (eixo vertical)"
+    used_by: [entertainment]
+  whip_down:
+    purpose: queda, consequência
+    frames: 7
+    sfx: [whoosh_fast, bonk]
+    ref: "17cc whip pan (eixo vertical)"
+    used_by: []
+  spin:
+    purpose: virada, mudança brusca, humor
+    frames: 9
+    sfx: [whoosh_fast]
+    ref: "17cc 9.3–9.6 s — rotação forte com blur (sem o fogo)"
+    used_by: [entertainment, animation]
+  burn:
+    purpose: momento quente/explosivo, virada enérgica
+    frames: 9
+    sfx: [impact, whoosh_fast]
+    ref: "17cc 9.3–9.6 s — overlay fogo laranja-vermelho + rotação + blur"
+    used_by: []
+  light_leak:
+    purpose: troca leve e alegre de assunto, respiro
+    frames: 12
+    sfx: [whoosh_soft]
+    ref: "17cc 6.9–7.3 s — light leak magenta/roxo com blur"
+    used_by: [entertainment, documentary]
+  glitch:
+    purpose: erro, tecnologia, tensão, terror
+    frames: 6
+    sfx: [glitch]
+    ref: "085f / eb9b — 90s Graphic CRT, glitches digitais"
+    used_by: [gameplay, horror]
+  rgb_split:
+    purpose: energia, música eletrônica, gameplay
+    frames: 6
+    sfx: [glitch, whoosh_fast]
+    ref: "efeito Glow/CRT das referências (separação de canais curta)"
+    used_by: [entertainment]
+  blur:
+    purpose: transição suave de pensamento / tempo
+    frames: 12
+    sfx: [whoosh_soft]
+    ref: "17cc zoom-out com blur que limpa; c290 montagem com blur"
+    used_by: [entertainment, cinematic, documentary, horror]
+  velocity:
+    purpose: aceleração, "velocity edit", passagem com energia
+    frames: 8
+    sfx: [whoosh_fast]
+    ref: "c290 42.9–45.4 s — montagem acelerada com blur e punch"
+    used_by: [entertainment, gameplay]
+
+overlap:
+  fade:
+    purpose: cross-dissolve — mudança de clima/assunto calma
+    duration: 0.6
+    sfx: [whoosh_soft]
+    ref: "570c 22.6–24.0 s (dia→noite, 1.5 s), c290 5.0–5.5 s (logo→gameplay)"
+    used_by: [cinematic, documentary, horror]
+  fadeblack:
+    purpose: fim de capítulo, passagem de tempo, suspense
+    duration: 0.8
+    sfx: [sub_drop]
+    ref: "570c 17.4 s / 085f 117 s — cartão preto (versão em fade)"
+    used_by: [cinematic, documentary, horror]
+  fadewhite:
+    purpose: lembrança, sonho, abertura luminosa
+    duration: 0.6
+    sfx: [riser_short]
+    ref: "085f 0.0 s — abre do branco"
+    used_by: []
+  smoothleft:
+    purpose: avanço elegante (cinematic)
+    duration: 0.8
+    sfx: [whoosh_soft]
+    ref: "extensão (cinematic)"
+    used_by: [cinematic]
+  circleopen:
+    purpose: revelação cartoon / íris (animação)
+    duration: 0.45
+    sfx: [pop]
+    ref: "extensão (animation 2D)"
+    used_by: [animation]
+  radial:
+    purpose: varredura de relógio — passagem de tempo
+    duration: 0.45
+    sfx: [whoosh_soft]
+    ref: "extensão (animation)"
+    used_by: [animation]
+  smoothup:
+    purpose: subir de cena (animação)
+    duration: 0.45
+    sfx: [whoosh_soft]
+    ref: "extensão (animation)"
+    used_by: [animation]

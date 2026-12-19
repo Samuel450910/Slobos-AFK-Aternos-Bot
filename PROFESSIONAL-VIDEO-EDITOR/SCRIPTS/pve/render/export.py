@@ -37,9 +37,24 @@ def export(plan: dict, fx_video: Path, mix: Path, ass: Path | None, out: Path, p
     fc = [f"[{vlab}]{','.join(chain)}[g]"]
     vlab = "g"
     for k, mo in enumerate(plan.get("motion_overlays", [])):
-        inputs += ["-itsoffset", f"{mo['s']:.3f}", "-i", mo["file"]]
         idx = 2 + k
-        W = plan["canvas"]["w"]
+        W, H = plan["canvas"]["w"], plan["canvas"]["h"]
+        if mo.get("blend"):
+            # opaque texture clips (OVERLAYS/clips: light leaks, fire, particles) are blended, not overlaid:
+            # black = no change in "screen"/"lighten"/"addition". Padded with black outside s..e.
+            mode = mo["blend"]
+            dur = mo["e"] - mo["s"]
+            inputs += ["-stream_loop", "-1", "-i", mo["file"]]
+            op = mo.get("opacity", 0.8)
+            fc.append(f"[{idx}:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={fps},"
+                      f"trim=duration={dur:.3f},setpts=PTS-STARTPTS,format=gbrp,"
+                      f"fade=t=in:st=0:d={min(0.3, dur / 3):.3f},fade=t=out:st={max(0, dur - min(0.4, dur / 3)):.3f}:d={min(0.4, dur / 3):.3f},"
+                      f"tpad=start_duration={mo['s']:.3f}:color=black,tpad=stop=-1:stop_mode=add:color=black[mo{k}];"
+                      f"[{vlab}]format=gbrp[bg{k}];"          # blend modes are per-plane: must be RGB, not YUV
+                      f"[bg{k}][mo{k}]blend=all_mode={mode}:all_opacity={op}:shortest=1,format=yuv444p[ov{k}]")
+            vlab = f"ov{k}"
+            continue
+        inputs += ["-itsoffset", f"{mo['s']:.3f}", "-i", mo["file"]]
         w = int(W * mo.get("w", 0.6))
         fc.append(f"[{idx}:v]scale={w}:-1[mo{k}];[{vlab}][mo{k}]overlay=x={int(mo.get('x', 0.5) * W - w / 2)}:y={int(mo.get('y', 0.2) * plan['canvas']['h'])}"
                   f":enable='between(t,{mo['s']:.3f},{mo['e']:.3f})':eof_action=pass[ov{k}]")

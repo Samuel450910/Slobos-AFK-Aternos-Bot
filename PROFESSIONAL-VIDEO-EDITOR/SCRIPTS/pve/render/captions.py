@@ -207,6 +207,8 @@ def build(plan: dict, geo, out: Path) -> dict:
                     tags = anim_tags(kind, x, y, int((e - s) * 1000), fade_in=True, fade_out=last)
                 A.add(1, s, e, st_name, f"{{{tags}}}{body}")
             ci += sum(1 for w in ws if w.get("emph"))
+    # motion-graphics overlays (Remotion) occupy screen space too: hook/CTA must avoid them
+    boxes += [(a, b, y0 * H, y1 * H) for a, b, y0, y1 in motion_bands(plan)]
     # overlays: hook / cta / title / timeskip
     for o in plan.get("overlays", []):
         s_ = A.st[o["style"]]
@@ -245,6 +247,33 @@ def build(plan: dict, geo, out: Path) -> dict:
     A.write(out)
     log(f"captions: {stats['chunks']} chunks -> {out.name}")
     return stats
+
+
+def motion_bands(plan: dict) -> list[tuple[float, float, float, float]]:
+    """Approximate vertical footprint (fractions of H) of each Remotion overlay, from its template + props."""
+    out = []
+    for mo in plan.get("motion_overlays", []):
+        p, t = mo.get("props", {}), mo.get("template", "")
+        if t == "Counter":
+            y = p.get("y", 0.42)
+            band = (y - 0.07, y + (0.09 if p.get("label") else 0.05))
+        elif t == "Callout":
+            ys = (p.get("ty", 0.42), p.get("ly", 0.25))
+            band = (min(ys) - 0.07, max(ys) + 0.04)
+        elif t == "KineticTitle":
+            y = p.get("y", 0.5)
+            band = (y - 0.1, y + 0.1)
+        elif t == "LowerThird":
+            y = p.get("y", 0.74)
+            band = (y - 0.01, y + 0.1)
+        elif t == "Title3D":
+            band = (0.38, 0.62)
+        elif t == "TimeSkipCard":
+            band = (0.0, 1.0)
+        else:
+            continue
+        out.append((mo["s"], mo["e"], max(0.0, band[0]), min(1.0, band[1])))
+    return out
 
 
 _OVERLAY_PREF = {          # preferred centre-y (fraction of H) in order; first free slot wins

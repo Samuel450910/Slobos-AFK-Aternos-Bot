@@ -1,5 +1,5 @@
 """Audio post: voice chain -> SFX track -> music (loudness-matched to the voice, ducked under speech)
--> two-pass EBU R128 loudnorm + true-peak limiter."""
+-> loudness to target (EBU R128 measurement, explicit gain) + 4x-oversampled true-peak limiter."""
 from __future__ import annotations
 
 import json
@@ -163,11 +163,18 @@ def mix(plan: dict, assembled: Path, work: Path) -> Path:
     fc = "".join(f"[{i}:a]" for i in range(k)) + f"amix=inputs={k}:normalize=0:duration=first[out]"
     ffmpeg(*ins, "-filter_complex", fc, "-map", "[out]", "-c:a", "pcm_f32le", str(pre))
     target, tp = cfg.get("target_lufs", -14), cfg.get("true_peak", -1.0)
-    m = _loudnorm_measure(pre, target, tp)
     final = work / "mix.wav"
-    ln = (f"loudnorm=I={target}:TP={tp}:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}"
-          f":measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true")
-    ffmpeg("-i", str(pre), "-af", f"{ln},alimiter=limit={10 ** ((tp - 0.3) / 20):.4f}:attack=2:release=50:level=false,aresample={SR}",
-           "-c:a", "pcm_s24le", str(final))
-    log(f"audio: loudnorm from {m['input_i']} LUFS -> {target} LUFS (TP {tp})")
+    ceiling = 10 ** ((tp - 1.0) / 20)          # 1 dB margin: AAC encoding adds up to ~0.9 dB on transients
+    m = _loudnorm_measure(pre, target, tp)
+    gain = target - float(m["input_i"])
+    for it in range(3):
+        # explicit gain + TRUE-peak limiter (4x oversampled: catches inter-sample peaks), then verify
+        ffmpeg("-i", str(pre), "-af",
+               f"volume={gain:.2f}dB,aresample={SR * 4},alimiter=limit={ceiling:.4f}:attack=1:release=60:level=false,"
+               f"aresample={SR}", "-c:a", "pcm_s24le", str(final))
+        got = float(_loudnorm_measure(final, target, tp)["input_i"])
+        if abs(got - target) <= 0.3:
+            break
+        gain += target - got                   # limiting ate some loudness: push the gain once more
+    log(f"audio: {m['input_i']} LUFS -> {got:.1f} LUFS (alvo {target}, true-peak ≤ {tp - 1.0:.1f} dBTP, {it + 1} passe(s))")
     return final

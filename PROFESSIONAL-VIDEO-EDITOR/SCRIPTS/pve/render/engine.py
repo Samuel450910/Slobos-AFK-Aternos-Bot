@@ -94,7 +94,7 @@ class Renderer:
         self.trans = [e for e in self.ev if e["type"] == "transition"]
         self.zooms = [e for e in self.ev if e["type"] == "zoom"]
         self.shakes = [e for e in self.ev if e["type"] == "shake"]
-        self.pix = [e for e in self.ev if e["type"] in ("tint", "bw", "glow", "chromatic", "night", "flare", "leak")]
+        self.pix = [e for e in self.ev if e["type"] in ("tint", "bw", "glow", "chromatic", "night", "flare", "leak", "flash")]
 
     # --- timeline helpers
     def seg_at(self, t):
@@ -195,7 +195,7 @@ class Renderer:
                 return fx.render_cam(src, B, c_a, W, H)
             return fx.render_motion_blur(src, B, c_a, c_b, W, H, samples=n)
         if dist > 3:
-            n = int(np.clip(dist / 3, 3, 12))
+            n = fx.blur_samples(dist)
             img = draw(ca, cb, n)
             if fit:
                 ones = np.full(src.shape[:2], 255, np.uint8)
@@ -231,6 +231,11 @@ class Renderer:
                 img = fx.rgb_split(img, e["amount"] * W * 0.004)
             elif e["type"] == "night":
                 img = fx.night_grade(img, min(1.0, pr / 0.6))
+            elif e["type"] == "flash":          # bright hit that decays (impact / reveal)
+                img = fx.flash(img, e.get("amount", 0.9) * (1 - pr) ** 2, tuple(e.get("color", (255, 255, 255))))
+            elif e["type"] == "leak":           # light leak washing over the shot (17cc 6.9 s)
+                lay = fx.light_leak_layer(W, H, pr, e.get("seed", 3))
+                img = fx.screen_blend(img, lay, e.get("amount", 0.8) * min(1.0, pr / 0.3, (1 - pr) / 0.3))
             elif e["type"] == "flare":
                 img = fx.lens_flare(img, e.get("x", 0.5), e.get("y", 0.4), e.get("amount", 1) * min(1, pr * 4, (1 - pr) * 3))
         return img

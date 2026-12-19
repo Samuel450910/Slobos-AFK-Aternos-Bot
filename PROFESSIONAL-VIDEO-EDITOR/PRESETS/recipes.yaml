@@ -1,0 +1,83 @@
+# Receitas = combinações prontas de efeitos com um PROPÓSITO, aplicadas num instante t (segundos do
+# vídeo final):   edit.py video.mp4 --recipe impact_moment@5.2 --recipe irony_bw@12.0:3.5
+# (":3.5" = duração, para receitas que cobrem um trecho). Também em plan.json -> "recipes": [...]
+# Tempos dos itens ("dt") são relativos a t. Tipos de item:
+#   zoom {fin, hold, fout, scale, blur}   shake {dur, intensity}   tint {dur, color[RGB], strength}
+#   flash {dur, amount, color}   bw {}   night {}   leak {dur, amount}   flare {dur, x, y, amount}
+#   chromatic {dur, amount}   sfx {name, gain_db}   motion {template, props, dur}
+# Cada SFX é posicionado pelo pico (o "hit" cai exatamente em t+dt).
+
+impact_moment:
+  purpose: golpe/batida/revelação forte — o "punch" das referências
+  ref: "570c 9.38 s (×3.33 em 3 frames) e 13.39 s (×1.85) — punch-in + shake + flash + impacto"
+  items:
+    - {type: zoom, dt: -0.07, fin: 0.1, hold: 0.3, fout: 0.25, scale: 1.4, blur: true}
+    - {type: shake, dt: 0.0, dur: 0.3, intensity: 1.0}
+    - {type: flash, dt: 0.0, dur: 0.12, amount: 0.7}
+    - {type: sfx, dt: 0.0, name: impact_punch, gain_db: -1}
+    - {type: sfx, dt: 0.0, name: bass_hit, gain_db: -4}
+
+emphasis_red:
+  purpose: palavra-chave muito importante (cor + punch curto)
+  ref: "17cc 12.45 s — quadro tingido de vermelho na palavra de ênfase"
+  items:
+    - {type: tint, dt: 0.0, dur: 0.35, color: [230, 30, 40], strength: 0.75}
+    - {type: zoom, dt: -0.05, fin: 0.1, hold: 0.25, fout: 0.2, scale: 1.12, blur: true}
+    - {type: sfx, dt: 0.0, name: flash_hit, gain_db: -3}
+
+reveal:
+  purpose: revelar algo (resultado, item raro, final) — tensão sobe e explode
+  ref: "c290 46.2–47.4 s — riser → flash → corte para a revelação"
+  items:
+    - {type: sfx, dt: 0.0, name: riser_long, gain_db: -6}
+    - {type: zoom, dt: -1.2, fin: 1.15, hold: 0.05, fout: 0.1, scale: 1.08, blur: false}
+    - {type: flash, dt: 0.0, dur: 0.25, amount: 0.95}
+    - {type: sfx, dt: 0.0, name: stinger, gain_db: -2}
+
+irony_bw:
+  purpose: ironia / flashback / "não foi bem assim" — trecho em P&B
+  ref: "085f 16.4–21.5 s e 62.8–64.9 s — preto e branco para flashback/ironia"
+  span: true
+  items:
+    - {type: bw, dt: 0.0}
+    - {type: sfx, dt: 0.0, name: slide_whistle_down, gain_db: -6}
+
+time_skip:
+  purpose: pular tempo ("3 HORAS DEPOIS...") com cartão
+  ref: "085f 21.5–23.5 s, 65.1–66.4 s — cartão colorido com fonte display"
+  items:
+    - {type: motion, dt: 0.0, dur: 1.6, template: TimeSkipCard, props: {text: "MAIS TARDE..."}}
+    - {type: sfx, dt: 0.0, name: whoosh_fast, gain_db: -2}
+    - {type: sfx, dt: 0.12, name: pop, gain_db: -4}
+
+comedic_beat:
+  purpose: reação engraçada / cara de "ué" — punch no rosto + som cartoon
+  ref: "085f 37.1 s (×1.19 em 5 frames) — punch-in em reação"
+  items:
+    - {type: zoom, dt: -0.05, fin: 0.16, hold: 0.6, fout: 0.2, scale: 1.25, blur: true}
+    - {type: sfx, dt: 0.0, name: boing, gain_db: -5}
+
+suspense_build:
+  purpose: criar tensão antes de algo (clima escurece, coração)
+  ref: "570c 22.6–24.0 s — dia→noite com escurecimento e imagem de suspense"
+  span: true
+  items:
+    - {type: night, dt: 0.0}
+    - {type: zoom, dt: 0.0, fin: 2.4, hold: 0.2, fout: 0.3, scale: 1.1, blur: false}
+    - {type: sfx, dt: 0.0, name: whoosh_dark, gain_db: -4}
+    - {type: sfx, dt: 0.8, name: heartbeat, gain_db: -6}
+
+glitch_hit:
+  purpose: erro, falha, "bug" — pancada digital curta
+  ref: "eb9b / 085f — 90s Graphic CRT e glitches"
+  items:
+    - {type: chromatic, dt: 0.0, dur: 0.2, amount: 4.0}
+    - {type: shake, dt: 0.0, dur: 0.18, intensity: 0.6}
+    - {type: sfx, dt: 0.0, name: glitch, gain_db: -3}
+
+light_leak_pass:
+  purpose: respiro leve / clima alegre / passagem suave sem corte
+  ref: "17cc 6.9–7.3 s — light leak magenta"
+  items:
+    - {type: leak, dt: -0.2, dur: 0.6, amount: 0.85}
+    - {type: sfx, dt: 0.0, name: whoosh_soft, gain_db: -5}

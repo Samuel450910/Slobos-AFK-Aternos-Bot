@@ -54,12 +54,28 @@ def render_cam(src: np.ndarray, base: np.ndarray, cam: Cam, W: int, H: int) -> n
     return cv2.warpAffine(src, M[:2], (W, H), flags=cv2.INTER_LINEAR, borderMode=cam.border)
 
 
+def blur_samples(dist: float) -> int:
+    """Sub-frame samples for a displacement of `dist` px within the shutter interval."""
+    return int(np.clip(dist / 2.5, 3, 24))
+
+
 def render_motion_blur(src, base, cam_a: Cam, cam_b: Cam, W, H, samples: int = 6) -> np.ndarray:
-    """Average sub-frame renders between two camera states (true motion blur)."""
+    """Average sub-frame renders between two camera states (true motion blur). On very fast moves
+    (whips) the samples are still several px apart -> visible copies; when the move is mostly a
+    translation, a directional blur of one sample-gap length along the motion closes the gaps."""
     acc = np.zeros((H, W, 3), np.float32)
     for i in range(samples):
         acc += render_cam(src, base, cam_a.lerp(cam_b, i / max(1, samples - 1)), W, H)
-    return (acc / samples).astype(np.uint8)
+    img = (acc / samples).astype(np.uint8)
+    dist = cam_distance(cam_a, cam_b, W, H)
+    gap = dist / max(1, samples - 1)
+    if gap > 2:
+        c = np.array([W / 2, H / 2, 1.0])
+        d = (cam_matrix(cam_b, W, H) @ c - cam_matrix(cam_a, W, H) @ c)[:2]
+        if np.hypot(*d) >= 0.6 * dist:          # translation-dominated (whip / pan)
+            k = gap * 1.3 / max(1e-6, np.hypot(*d))
+            img = directional_blur(img, d[0] * k, d[1] * k)
+    return img
 
 
 def cam_distance(a: Cam, b: Cam, W: int, H: int) -> float:
