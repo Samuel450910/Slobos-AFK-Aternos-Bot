@@ -7,7 +7,7 @@ PH = [(.43,1.66,.25),(2.35,5.23,1.62),(6.24,9.77,4.65),(10.52,13.11,8.22),
       (24.25,25.25,20.3),(25.59,27.07,21.45),(27.82,29.72,23.6),(30.09,32.52,25.75),
       (33.35,36.3,31.4),(37.53,40.66,34.9),
       (41.88,43.92,41.55),(44.34,45.41,43.75),(46.62,49.51,47.2),
-      (50.46,52.15,56.1),(52.74,55.01,58.15),(56.4,57.66,65.3),(58.48,60.5,67.55)]
+      (50.46,52.15,56.1),(52.74,55.01,58.15),(56.4,57.66,65.3),(58.48,60.56,67.48)]
 TXT = """Nesse mundo, eu não posso sair da minha cidade. Existe uma barreira gigantesca ao nosso redor... e dizem que tudo lá fora é perigoso.
 Mas ontem à noite, encontrei uma passagem escondida em um beco. E decidi descobrir o que existia do outro lado.
 Quando atravessei, encontrei outra cidade. Era exatamente igual à minha... mas não havia absolutamente ninguém.

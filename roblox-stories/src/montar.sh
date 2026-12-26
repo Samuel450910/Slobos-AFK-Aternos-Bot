@@ -7,7 +7,7 @@ set -e; cd "$(dirname "$0")"; OUT="${1:-$RB_WORK/video_final.mp4}"
 M=$(ffmpeg -hide_banner -nostats -i "$RB_WORK/vo/mix_raw.wav" -af loudnorm=I=-14:TP=-1.2:LRA=11:print_format=json -f null - 2>&1 | sed -n '/^{/,/^}/p')
 g() { echo "$M" | python3 -c "import json,sys; print(json.load(sys.stdin)['$1'])"; }
 ffmpeg -y -v error -stats -f concat -safe 0 -i "$RB_WORK/fin/lista.txt" -i "$RB_WORK/vo/mix_raw.wav" -map 0:v -map 1:a \
-  -vf "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p" -c:v libx264 -preset slow -crf 17 -profile:v high -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv \
+  -vf "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p" -c:v libx264 -preset slow -crf 17 -maxrate 12M -bufsize 24M -profile:v high -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv \
   -af "loudnorm=I=-14:TP=-1.2:LRA=11:measured_I=$(g input_i):measured_TP=$(g input_tp):measured_LRA=$(g input_lra):measured_thresh=$(g input_thresh):offset=$(g target_offset):linear=true,aresample=48000" \
   -c:a aac -b:a 256k -ar 48000 -movflags +faststart -t 72.8 "$OUT"
 echo; ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate,duration,nb_frames -of csv=p=0 "$OUT"

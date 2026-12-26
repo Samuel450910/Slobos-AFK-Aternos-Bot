@@ -36,3 +36,4 @@ Prévia rápida de um plano: `python3 render.py s17 --res 270 --spp 8 --at .1,.5
 ## Voz
 
 Narração sintética do modelo aberto Qwen3-TTS (VoiceDesign), rodado localmente (`voz/gerar_voz.py`). `voz/full11.flac` é a gravação usada. Para trocar por outra voz, substitua esse arquivo e ajuste os tempos em `vo_build.py` (`PH`).
+O `voz/ele.py` gera `full11.flac` a partir de `full11_bruto.flac`: deixa claro o "ele" de "percebi que ele tinha chegado", que saiu engolido na gravação.

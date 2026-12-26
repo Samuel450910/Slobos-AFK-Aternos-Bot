@@ -47,12 +47,12 @@ def groups():
     # palavra curta sozinha no fim da frase volta para o grupo anterior
     out = []
     for g in G:
-        if out and len(g) == 1 and len(g[0][2]) <= 10 and out[-1][-1][3] == g[0][3] and len(' '.join(x[2] for x in out[-1]+g)) <= 27 and out[-1][-1][2][-1] not in ',.!?': out[-1] += g
+        if out and len(g) == 1 and len(g[0][2]) <= 10 and out[-1][-1][3] == g[0][3] and len(' '.join(x[2] for x in out[-1]+g)) <= 28 and out[-1][-1][2][-1] not in ',.!?': out[-1] += g
         else: out.append(g)
     return out
-GR = groups(); HOT = {'PERIGOSO', 'PASSAGEM', 'NINGUÉM', 'MARCAS', 'BAIXO', 'CORRER', 'TETO', 'CIMA', 'BARREIRA', 'ELE', 'CABEÇA', 'IGUAL'}
+GR = [h for g in groups() for h in ([g[:-1], g[-1:]] if g[-1][2] == 'perigoso.' else [g])]; HOT = {'PERIGOSO', 'PASSAGEM', 'NINGUÉM', 'MARCAS', 'BAIXO', 'CORRER', 'TETO', 'CIMA', 'BARREIRA', 'ELE', 'CABEÇA', 'IGUAL'}
 def ylayout(g):
-    f = skia.Font(TFs, FS); f.setSubpixel(True); lines = [[]]; mx = 860; sp = f.measureText(' ')*1.15+20
+    f = skia.Font(TFs, FS); f.setSubpixel(True); lines = [[]]; mx = 910; sp = f.measureText(' ')*1.15+28
     for w in g:
         t = w[2].upper(); wd = f.measureText(t); L = lines[-1]
         if L and sum(x[1] for x in L)+sp*len(L)+wd > mx: lines.append([]); L = lines[-1]
@@ -69,12 +69,12 @@ def caption(im, T):
         for j, L in enumerate(lines):
             x = -(sum(a[1] for a in L)+sp*(len(L)-1))/2; y = -H/2+lh*j+FS*.80
             for t, wd, w in L:
-                on = w[0]-.03 <= T; act = on and T < w[1]+.06; core = re.sub(r'\W', '', t); hot = core in HOT; z = 1.09 if act else 1.; c.save(); c.translate(x+wd/2, y); c.scale(z, z); c.translate(-wd/2, 0); b = skia.TextBlob.MakeFromString(t, f)
+                on = w[0]-.03 <= T; nx = next((q[0] for q in g if q[0] > w[0]), 99); act = on and T < min(w[1]+.06, nx-.03); core = re.sub(r'\W', '', t); hot = core in HOT; z = 1.09 if act else 1.; c.save(); c.translate(x+wd/2, y); c.scale(z, z); c.translate(-wd/2, 0); b = skia.TextBlob.MakeFromString(t, f)
                 if pas == 0: c.drawTextBlob(b, 0, 9, skia.Paint(AntiAlias=True, Color=skia.Color(0, 0, 0, 150), Style=skia.Paint.kStrokeAndFill_Style, StrokeWidth=20, StrokeJoin=skia.Paint.kRound_Join, MaskFilter=skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, 7)))
                 elif pas == 1: c.drawTextBlob(b, 0, 0, skia.Paint(AntiAlias=True, Color=skia.Color(8, 8, 10), Style=skia.Paint.kStrokeAndFill_Style, StrokeWidth=19, StrokeJoin=skia.Paint.kRound_Join))
                 else: col = ((255, 64, 48) if hot else (255, 224, 38)) if act else ((255, 96, 80) if hot and on else (255, 255, 255)); c.drawTextBlob(b, 0, 0, skia.Paint(AntiAlias=True, Color=skia.Color(*col)))
                 c.restore(); x += wd+sp
-    a = sf.makeImageSnapshot().toarray(colorType=skia.kRGBA_8888_ColorType).astype(np.float32); y0 = (400 if 36.1 < g[0][0] < 37.9 else 900 if 49.3 <= T < 50.55 else 1385)-cy     # na revelacao do teto a legenda sobe para nao cobrir o rosto dele
+    a = sf.makeImageSnapshot().toarray(colorType=skia.kRGBA_8888_ColorType).astype(np.float32); y0 = (400 if 36.1 < g[0][0] < 37.9 else 900 if 49.3 <= T < 50.55 else 540 if 8.1 < g[0][0] < 9.5 else 1385)-cy     # na revelacao do teto a legenda sobe para nao cobrir o rosto dele
     al = a[..., 3:]/255*min(1, age/.05+.3); r = im[y0:y0+420].astype(np.float32); im = im.copy();
     if 67.6 < T < 69.6: r *= 1-.80*np.clip(cv2.GaussianBlur(cv2.dilate(a[..., 3], np.ones((61, 91), np.uint8)), (0, 0), 22)/255, 0, 1)[..., None]     # o texto do monitor passa por tras da legenda
     im[y0:y0+420] = np.clip(r*(1-al)+a[..., :3]*al, 0, 255).astype(np.uint8); return im
