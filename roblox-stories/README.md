@@ -30,6 +30,7 @@ python3 audio.py           # trilha, efeitos e mixagem
 | `synth.py`, `audio.py` | Instrumentos, efeitos e trilha original |
 | `post.py`, `finish.py` | Neblina, cor, grão, transições, legendas e cartela "PARTE 2?" |
 | `render.py`, `sheet.py`, `mixcheck.py` | Render retomável, folha de contato e conferência de níveis |
+| `refs.py` | Folhas de referência dos personagens em vários ângulos e expressões |
 
 Prévia rápida de um plano: `python3 render.py s17 --res 270 --spp 8 --at .1,.5,.9 --out prev && python3 sheet.py folha.png s17`
 
