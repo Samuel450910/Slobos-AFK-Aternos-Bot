@@ -104,9 +104,9 @@ def _(C):
         C.cam.set(f, (lerp(1.6, 2.3, u), lerp(-9, -4.6, v), lerp(.8, 3.6, v)), (lerp(.6, .0, v), lerp(6, 3.2, v), lerp(lerp(22, 14, u), 5.5, v)), lerp(20, 31, v), shake=.05, t=t)
 
 # =============== CENA 2: o beco e a passagem ===============
-def alleyset(C):
+def alleyset(C, lp=1.):
     sh = S2.alley(); world('#1a2a52', '#36528a', '#1c2a48', .85); light('SUN', 'moon', (0, 0, 50), 1.1, '#8fb4ff', .05, rot=(math.radians(30), 0, math.radians(20)))
-    light('SPOT', 'lp', (3.1, 1, 7.6), 2600, '#ffb765', .3, target=(-.6, 2.6, 0), spot=2.1, blend=.8); lightcone('lp', (3.05, 1, 7.7), 7.6, .35, 3.6, '#ffb765', .16)
+    light('SPOT', 'lp', (3.1, 1, 7.6), 2600*lp, '#ffb765', .3, target=(-.6, 2.6, 0), spot=2.1, blend=.8); lightcone('lp', (3.05, 1, 7.7), 7.6, .35, 3.6, '#ffb765', .16)
     light('POINT', 'win', (-3.2, -9, 9.5), 160, '#ffcf86', .8); light('AREA', 'back', (0, -26, 14), 2600, '#86a8ff', 6, target=(0, 0, 3)); return sh
 @shot('s05', 10.9, 13.6, 'night')
 def _(C):
@@ -116,7 +116,7 @@ def _(C):
         C.cam.set(f, (lerp(-2.0, -1.2, t/2.7), y-8.6+t*.25, lerp(1.0, 2.5, t/2.7)), (.1, y+6, lerp(5.2, 4.1, t/2.7)), 27, roll=.02, shake=.09, t=t)
 @shot('s06', 13.6, 15.75, 'night')
 def _(C):
-    sh = alleyset(C); fl = follow('fl', 150, '#ffd09a', 2.5, (2.6, 3.4, 6.2)); d = C.dec(E((0, 'curious'), (.8, 'curious'), (1.5, dict(FC.exp('curious'), eo=.13, by=-.05, wide=.5, py=.4))), True)
+    sh = alleyset(C, .30); fl = follow('fl', 190, '#e6ecff', 2.5, (2.6, 3.4, 6.2)); d = C.dec(E((0, 'curious'), (.8, 'curious'), (1.5, dict(FC.exp('curious'), eo=.13, by=-.05, wide=.5, py=.4))), True)
     for f in C.all():
         t = C.t(f); u = 1-smooth(t, .85, 1.35); y = 1.2+2.1*(min(t, 1.1)+.0); P, dz = gait(t*1.0, 0, .75*u); P = blend(idle(t), P, u); lean = smooth(t, 1.0, 1.7)
         d.pose(f, (0, y, 0), PI, add(P, dict(waist=(12*lean,), neck=(2*lean, 0, -10*lean))), dz*u); put(fl, f, (0, y, 0)); C.cam.set(f, (lerp(-1.1, -.7, t/2.1), y+5.4-lean*.7, 4.3), (.05, y, 4.85), 36, shake=.05, t=t)

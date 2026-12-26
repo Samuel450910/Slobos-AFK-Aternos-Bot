@@ -41,6 +41,9 @@ def groups():
     for i, w in enumerate(ws):
         cur.append(w); tx = ' '.join(x[2] for x in cur); nx = ws[i+1] if i+1 < len(ws) else None
         if nx is None or nx[3] != w[3] or nx[0]-w[1] > .30 or w[2][-1] in ',.!?' or len(tx)+1+len(nx[2]) > 19 or len(cur) >= 4: G.append(cur); cur = []
+    LIG = {'o', 'a', 'do', 'da', 'de', 'em', 'um', 'uma', 'que', 'ao', 'para'}              # nao termina legenda em palavra de ligacao
+    for x, y in zip(G, G[1:]):
+        while len(x) > 1 and x[-1][2].lower() in LIG and y[0][3] == x[-1][3] and len(' '.join(w[2] for w in x[-1:]+y)) <= 27: y.insert(0, x.pop())
     # palavra curta sozinha no fim da frase volta para o grupo anterior
     out = []
     for g in G:
