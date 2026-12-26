@@ -3,28 +3,25 @@ import math, os, zlib
 import numpy as np, bpy
 from mathutils import Vector, Matrix
 from rb import *
-import rb, face as FC, decorar as DC, invertido as IV, sets as S, sets2 as S2
+import rb, tempo, face as FC, decorar as DC, invertido as IV, sets as S, sets2 as S2
 from decorar import gait, idle, add, blend, IDLE, STRIDE_WALK, STRIDE_RUN
 PI = math.pi; SHOTS = {}
 def shot(name, t0, t1, look, **k):
-    def d(fn): SHOTS[name] = dict(name=name, f0=round(t0*24), f1=round(t1*24), look=look, fn=fn, **k); return fn
+    def d(fn): SHOTS[name] = dict(name=name, f0=tempo.TL[name][2], f1=tempo.TL[name][3], old=t1-t0, look=look, fn=fn, **k); return fn
     return d
 
 class Ctx:
     def __init__(s, sh, frames=None):
-        s.sh = sh; s.N = sh['f1']-sh['f0']; s.frames = frames or list(range(1, s.N+1)); s.vis = np.load(W+'/vo/vis.npy'); s.cam = Cam(); s.dur = s.N/24
-    def t(s, f): return (f-1)/24
+        s.sh = sh; s.N = sh['f1']-sh['f0']; s.frames = frames or list(range(1, s.N+1)); s.cam = Cam(); s.dur = sh['old']; s.k = s.dur/(s.N/24)          # k: aceleracao do plano
+    def t(s, f): return (f-1)/24*s.k
     def T(s, f): return (s.sh['f0']+f-1)/24
     def all(s): return range(1, s.N+1)
-    def dec(s, fn, lips=True):
-        """fn(t)-> expressao (nome, ou dict). desenha a sequencia de rostos com piscadas e fala"""
+    def dec(s, fn, *_):
+        """fn(t)-> expressao (nome, ou dict). desenha a sequencia de rostos com piscadas. quem conta a historia e um narrador: a boca dele nunca fala"""
         d = f"{W}/faces/{s.sh['name']}"; os.makedirs(d, exist_ok=True); rg = np.random.default_rng(zlib.crc32(s.sh['name'].encode()) % 999); bl = []; q = .5+rg.random()
         while q < s.dur: bl.append(q); q += rg.uniform(1.3, 2.8)
         for f in s.frames if len(s.frames) < s.N else s.all():
             t = s.t(f); p = fn(t); p = FC.exp(p) if isinstance(p, str) else dict(p); b = max([0]+[1-abs(t-x-.06)/.085 for x in bl]) if p['wide'] < .7 else 0
-            if lips:
-                g = min(s.sh['f0']+f-1, len(s.vis)-1); o, w = s.vis[g]; sp = max(s.vis[max(0, g-4):g+5, 0]); k = smooth(sp, .03, .25)
-                p['sk'] *= 1-k; p['ch'] *= 1-k*.8; p['mw'] = lerp(p['mw'], (.17+.17*w)*(1+.25*p['wide']), k); p['mo'] = lerp(p['mo'], o*.185*(1+.25*p['wide']), k); p['mc'] = lerp(p['mc'], p['mc']*.6, k); p['wob'] *= 1-.6*k
             p['px'] += .10*nz(t*2.2, 11)*(1 if p['wide'] < .7 else .5); FC.draw(p, max(0, min(1, b)), f'{d}/f_{f:04d}.png')
         first = f'{d}/f_{s.frames[0]:04d}.png'
         if not os.path.exists(f'{d}/f_0001.png'): FC.draw(FC.exp('smirk'), 0, f'{d}/f_0001.png')
@@ -46,9 +43,9 @@ SCARED = dict(shL=(38, 16), shR=(44, 14), elL=(78,), elR=(70,), waist=(-7, 0), n
 
 # ---------- luz ----------
 def day():
-    world('#1f7fd8', '#86ccf2', '#d8eef6', .95, clouds=.95); light('SUN', 'sun', (0, 0, 50), 4.3, '#fff0d2', .018, rot=(math.radians(50), 0, math.radians(-34)))
+    world('#0f8df0', '#6fd0ff', '#d8f4ff', 1.15, clouds=1.); light('SUN', 'sun', (0, 0, 50), 3.7, '#fff2d6', .012, rot=(math.radians(50), 0, math.radians(-34)))
 def deadlight(key=1.0, rim=150, amb=.62):
-    world('#33413d', '#93a59b', '#59665f', amb, clouds=.55, ccol='#1f2926'); light('SUN', 'moon', (0, 0, 50), 1.5*key, '#cfe6da', .05, rot=(math.radians(60), 0, math.radians(rim)))
+    world('#1b2f63', '#5a8fb8', '#4a5f86', amb*1.7, clouds=.5, ccol='#0f1f38'); light('SUN', 'moon', (0, 0, 50), 1.7*key, '#a9d4ff', .03, rot=(math.radians(60), 0, math.radians(rim)))
 def follow(name, e, col, size, off):
     """luz de cinema que acompanha o personagem"""
     l = light('AREA', name, (0, 0, 0), e, col, size); l['off'] = off; return l
@@ -68,7 +65,7 @@ def _(C):
     for f in C.all():
         t = C.t(f); ph = t*1.05; P, dz = gait(ph, 0, .8*(1-smooth(t, 1.6, 2.2))); m = smooth(t, 1.6, 2.2); P = blend(P, add(idle(t), dict(shR=(30*m, 6), elR=(62*m,))), m); y = 3.4-STRIDE_WALK*.8*min(t, 2.0)*1.05*.9
         d.pose(f, (1.3, y, 0), 0, add(P, dict(neck=(-2, 0, 4*math.sin(t*2)))), dz*(1-m)); e = ease_out(t/1.15)
-        C.cam.set(f, (lerp(6.5, .55, e)-t*.12, lerp(-26, -9.6, e), lerp(1.1, 4.1, e)), (1.3, lerp(40, y, e), lerp(26, 5.1, e)), lerp(20, 33, e), shake=.05, t=t)
+        C.cam.set(f, (lerp(6.5, .55, e)-t*.12, lerp(-26, -9.6, e), lerp(1.1, 4.1, e)), (1.3, lerp(40, y, e), lerp(17, 5.2, e)), lerp(20, 33, e), shake=.05, t=t)
 
 @shot('s02', 3.1, 4.6, 'day')
 def _(C):
@@ -79,7 +76,7 @@ def _(C):
 
 def aerial(C, dead):
     """mesmo movimento de camera nas duas cidades: rima visual"""
-    S.city(dead); (deadlight(2.2, 150, 1.0) if dead else day()); d = C.dec(lambda t: 'worry', False)
+    S.city(dead); (deadlight(2.2, 150, 1.0) if dead else day()); d = C.dec(lambda t: 'worry')
     for f in C.all():
         t = C.t(f); u = smooth(t/C.dur, -.15, 1.05); d.pose(f, (0, 0, 0), PI, add(idle(t), dict(neck=(-10,))))
         C.cam.set(f, (lerp(1.5, 7, u), lerp(-9, -72, u), lerp(6, 74, u)), (0, lerp(16, 74, u), lerp(9, 16, u)), lerp(27, 23, u), roll=lerp(.05, -.03, u), shake=.05, t=t)
@@ -96,12 +93,12 @@ def _(C):
     a.obj('g'); S.barrier_seg(12, 170, 110, (.01, .02)); b = Acc(); r = mat('beacon', '#ff2a18', .4, emit=9); hz = mat('hazard0', '#d9a21c', .6)
     for x in np.arange(-60, 61, 15): b.box((x, 9.4, 26), (1.4, .7, 1.4), r, .2); b.box((x, 9.4, 58), (1.4, .7, 1.4), r, .2)
     b.box((0, 9.75, 1.0), (170, .4, 1.4), hz, 0); b.obj('b')
-    im = S.sign_png(W+'/tex/perigo.png', [('PERIGO', 200), ('NÃO ULTRAPASSE', 98), ('ZONA PROIBIDA', 98)], 900, 620, (222, 178, 34), (22, 18, 14), stripes=True, border=False, grunge=.5); quadimg('sg', (1.5, 9.45, 11.2), 10.4, 7.2, imgmat('sg', im, .5))
+    im = S.sign_png(W+'/tex/perigo.png', [('PERIGO', 200), ('NÃO ULTRAPASSE', 98), ('ZONA PROIBIDA', 98)], 900, 620, (222, 178, 34), (22, 18, 14), stripes=True, border=False, grunge=.5); quadimg('sg', (1.3, 9.45, 11.4), 9.4, 6.5, imgmat('sg', im, .5))
     light('AREA', 'k', (-5, -4, 7), 300, '#fff4e2', 4, target=(0, 3, 4)); d = C.dec(E((0, 'curious'), (1.2, 'worry')), True)
     for f in C.all():
         t = C.t(f); u = smooth(t, .05, 1.0); v = smooth(t, .6, 2.3); tr = smooth(t, .55, 1.15)
         d.pose(f, (-.5, 3.2, 0), lerp(PI, PI+2.62, tr), add(idle(t), dict(neck=(-30*(1-tr), 0, 18*tr))))
-        C.cam.set(f, (lerp(1.6, 2.3, u), lerp(-9, -4.6, v), lerp(.8, 3.6, v)), (lerp(.6, .0, v), lerp(6, 3.2, v), lerp(lerp(22, 14, u), 5.5, v)), lerp(20, 31, v), shake=.05, t=t)
+        C.cam.set(f, (lerp(1.6, 1.9, u), lerp(-10, -9.0, v), lerp(.8, 2.6, v)), (lerp(.6, .75, v), lerp(6, 3.2, v), lerp(lerp(24, 15, u), 6.5, v)), lerp(20, 30, v), shake=.05, t=t)
 
 # =============== CENA 2: o beco e a passagem ===============
 def alleyset(C, lp=1.):
@@ -122,14 +119,14 @@ def _(C):
         d.pose(f, (0, y, 0), PI, add(P, dict(waist=(12*lean,), neck=(2*lean, 0, -10*lean))), dz*u); put(fl, f, (0, y, 0)); C.cam.set(f, (lerp(-1.1, -.7, t/2.1), y+5.4-lean*.7, 4.3), (.05, y, 4.85), 36, shake=.05, t=t)
 @shot('s07', 15.75, 18.1, 'night')
 def _(C):
-    sh = alleyset(C); g = light('AREA', 'gl', (0, 17.5, 2.6), 0, '#c4ffe6', 2.6, rot=(-PI/2, 0, 0), sy=4); bk = mat('glowend', '#d8fff0', .5, emit=0, ecol='#c8ffe8'); q = Acc(); q.box((0, 27.8, 2.4), (3.4, .1, 4.6), bk, 0); q.obj('ge'); fl = follow('fl', 260, '#9fc0ff', 3, (2.4, -5.6, 6.5)); d = C.dec(E((0, 'curious'), (1.6, 'shock')), False)
+    sh = alleyset(C); g = light('AREA', 'gl', (0, 17.5, 2.6), 0, '#a8f4ff', 2.6, rot=(-PI/2, 0, 0), sy=4); bk = mat('glowend', '#d8fff0', .5, emit=0, ecol='#9defff'); q = Acc(); q.box((0, 27.8, 2.4), (3.4, .1, 4.6), bk, 0); q.obj('ge'); fl = follow('fl', 260, '#9fc0ff', 3, (2.4, -5.6, 6.5)); d = C.dec(E((0, 'curious'), (1.6, 'shock')), False)
     for f in C.all():
         t = C.t(f); u = smooth(t, .35, 1.45); k = smooth(t, .0, .35)*(1-smooth(t, 1.55, 1.9)); d.pose(f, (lerp(-.7, -2.75, u), 9.0, 0), PI-.10*u-.35*smooth(t, 1.5, 1.9), add(IDLE, dict(shL=(82*k, -4-6*u), elL=(14,), shR=(78*k, 8-18*u), elR=(18,), waist=(10*k, 0, -16+34*u), neck=(-2, 0, -10+18*u), hiL=(16*k, 6), hiR=(-14*k, 6), knR=(10,))), -.05)
-        key(sh, f, (lerp(0, -3.3, u), 11.2+.0*u, 0), (-.10, 0, .05*u)); keyval(g.data, 'energy', f, 900*smooth(t, .5, 1.5)); emkey(bk, f, 5*smooth(t, .3, 1.2)); put(fl, f, (-.6, 9, 0))
+        key(sh, f, (lerp(0, -3.3, u), 11.2+.0*u, 0), (-.10, 0, .05*u)); keyval(g.data, 'energy', f, 330*smooth(t, .5, 1.5)); emkey(bk, f, 2.4*smooth(t, .3, 1.2)); put(fl, f, (-.6, 9, 0))
         C.cam.set(f, (lerp(-2.2, 1.7, smooth(t/2.2)), lerp(-.4, 1.4, t/2.35), lerp(3.2, 3.6, t/2.35)), (lerp(-.4, -.75, t/2.35), 11.5, lerp(3.5, 3.2, t/2.35)), 28, shake=.07+.12*(.35 < t < 1.4), t=t)
 @shot('s08', 18.1, 20.2, 'tun')
 def _(C):
-    sh = alleyset(C); key(sh, 1, (-3.3, 11.2, 0), (-.1, 0, .05)); d = C.dec(E((0, 'curious'), (1.2, 'worry')), True); light('AREA', 'fr', (0, 29.5, 3.2), 900, '#c4ffe6', 3, target=(0, 18, 2.6)); light('AREA', 'wm', (0, 9, 4), 260, '#ffb060', 3, target=(0, 18, 2.4))
+    sh = alleyset(C); key(sh, 1, (-3.3, 11.2, 0), (-.1, 0, .05)); d = C.dec(E((0, 'curious'), (1.2, 'worry')), True); light('AREA', 'fr', (0, 29.5, 3.2), 620, '#d2f2ff', 3, target=(0, 18, 2.6)); light('AREA', 'wm', (0, 9, 4), 420, '#ffb060', 3, target=(0, 18, 2.4))
     for f in C.all():
         t = C.t(f); y = 13.2+3.0*t; P, dz = gait(t*.95, 0, .7); ck = .22; P = add(P, crouch(ck, 1.2)); P['shR'] = (62, 30); P['elR'] = (40,); d.pose(f, (0, y, 0), PI, add(P, dict(neck=(-6, 0, 10*math.sin(t*3)))), dz+cz(ck)); C.cam.set(f, (.45, lerp(27.2, 25.9, t/2.1), 2.9), (0, y, 3.55), 27, roll=-.03, shake=.07, t=t)
 
@@ -137,7 +134,7 @@ def _(C):
 def flickerlamps(C, lamps, near, n=3, e=2600):
     L = sorted(lamps, key=lambda o: (o.location-Vector(near)).length)[:n]; out = []
     for i, o in enumerate(L):
-        s = 1 if abs(o.rotation_euler.z) < 1 else -1; p = (o.location.x-2.7*s, o.location.y, 9.75); l = light('SPOT', 'fl%d' % i, p, e, '#ffe2a8', .3, rot=(0, 0, 0), spot=2.0, blend=.8); c = lightcone('fl%d' % i, p, 9.7, .3, 5, '#ffe2a8', .10); b = Acc(); m = mat('fb%d' % i, '#fff2cc', .4, emit=16); b.box(p, (.7, .55, .1), m, .02); b.obj('fbo%d' % i)
+        s = 1 if abs(o.rotation_euler.z) < 1 else -1; p = (o.location.x-2.7*s*S.LS, o.location.y, 9.75*S.LS); l = light('SPOT', 'fl%d' % i, p, e*2.4, '#ffcf80', .4, rot=(0, 0, 0), spot=1.9, blend=.8); c = lightcone('fl%d' % i, p, 16, .5, 8, '#ffcf80', .10); b = Acc(); m = mat('fb%d' % i, '#ffe2a0', .4, emit=16); b.box(p, (1.15, .9, .16), m, .02); b.obj('fbo%d' % i)
         cs = rb._M['cone_fl%d' % i].node_tree.nodes['STR'].inputs[1]
         for f in C.all(): v = flick(C.T(f), i*5); keyval(l.data, 'energy', f, e*v); emkey(m, f, 16*v); cs.default_value = .10*v; cs.keyframe_insert('default_value', frame=f)
         out.append(l)
@@ -160,15 +157,15 @@ def _(C):
         t = C.t(f); y = 10-3.5*t; P_, dz = gait(t*.98, 0, .85); d.pose(f, (.6, y, 0), 0, add(P_, dict(neck=(-4, 0, 44*math.sin(t*2.0+.5)), shL=(10, 2), elL=(26,))), dz); put(fl, f, (.6, y, 0)); put(rm, f, (.6, y, 0)); C.cam.set(f, (-1.6+t*.5, y-8.8+t*.45, 2.5), (.75, y, 4.2), 29, roll=-.02, shake=.10, t=t)
 def silhouette(C, there):
     """Decorar de costas; no telhado, uma silhueta parada. depois: nada."""
-    P, L, inst = S.city(True, extras=True); deadlight(.8, 172, .9); d = C.dec(lambda t: 'worry', False); x, y0, h = -14.5, 58, 10.6; tw = S.tower(P, 1, 11, 11, 23, 5).obj('ftw'); tw.location = (-3.5, 62, 0); H = 23.9
+    P, L, inst = S.city(True, extras=True); deadlight(.8, 172, .9); d = C.dec(lambda t: 'worry', False); x, y0, h = -14.5, 58, 10.6; tw = S.tower(P, 1, 11, 11, 23, 5).obj('ftw'); tw.location = (-20.5, 62, 0); tw.scale = (1, 1, 1.26); H = 23.9*1.26
     fl = follow('fl', 150, '#d8f0e6', 3, (-3.4, -3, 6.4)); flickerlamps(C, L, (0, 24, 0), 2)
     if there:
-        inv = IV.Invertido(W+'/inv.npz'); light('AREA', 'ib', (-3.5, 74, 34), 2600, '#dff5ea', 8, target=(-3.5, 58, 28))
+        inv = IV.Invertido(W+'/inv.npz'); light('AREA', 'ib', (-24, 74, 41), 2600, '#dff5ea', 8, target=(-20.5, 58, 35))
         for f in C.all():
-            t = C.t(f); inv.pose(f, IV.frame((-3.2, 57.6, H+5.75), (0, -1, 0), (.05, -.04, 1)), spine=(6, 0, 0), head=(8, 0, 38+4*nz(t*3, 2)), neck=(6, 0, 0), jaw=0, limbs={'lL': (-2.6, 57.6, H+.4), 'lR': (-3.9, 57.7, H+.4), 'lLd': (0, -1, -.2), 'lRd': (0, -1, -.2)}, poles={'lL': (0, -1, 0), 'lR': (0, -1, 0)}, curl=.2)
+            t = C.t(f); inv.pose(f, IV.frame((-20.2, 57.6, H+5.75), (.3, -1, 0), (.05, -.04, 1)), spine=(6, 0, 0), head=(8, 0, 38+4*nz(t*3, 2)), neck=(6, 0, 0), jaw=0, limbs={'lL': (-19.5, 57.8, H+.4), 'lR': (-20.8, 57.4, H+.4), 'lLd': (0, -1, -.2), 'lRd': (0, -1, -.2)}, poles={'lL': (0, -1, 0), 'lR': (0, -1, 0)}, curl=.2)
     for f in C.all():
         t = C.t(f); d.pose(f, (2.6, 21, 0), PI+(.15 if there else -.1), add(idle(t), dict(neck=(-14, 0, (52-90*smooth(t, .85, 1.25)) if there else -28)))); put(fl, f, (2.6, 21, 0)); u = smooth(t/C.dur); zz = smooth(t, .38, .80)*.9+.1*u
-        C.cam.set(f, (.2, lerp(11.4, 13.6, u), 4.6), (lerp(.4, -1.9, zz), 58, lerp(13, 27.2, zz)) if there else (-1.9, 58, 27.2), lerp(25, 86, zz) if there else 86, shake=.10, t=t)
+        C.cam.set(f, (.2, lerp(11.4, 13.6, u), 4.6), (lerp(-2, -19.0, zz), 58, lerp(14, 33.4, zz)) if there else (-19.0, 58, 33.4), lerp(25, 86, zz) if there else 86, shake=.10, t=t)
 @shot('s12', 28.1, 29.55, 'deadtele')
 def _(C): silhouette(C, True)
 @shot('s13', 29.55, 30.35, 'dead')
@@ -180,7 +177,7 @@ def _(C): silhouette(C, False)
 
 # =============== CENA 4: a galeria, as marcas, o teto ===============
 def gal(C, amb=.32, e=1.0, black=(2,)):
-    tb = S2.gallery(); world('#3c4a43', '#55645c', '#2a332e', amb)
+    tb = S2.gallery(); world('#36486a', '#55698a', '#2a3348', amb*1.25)
     for i, (m, l) in enumerate(tb):
         for f in C.all(): v = 0 if i in black else flick(C.T(f), i*7, 1, .9 if i in (1, 3) else .3); emkey(m, f, 9*v); keyval(l.data, 'energy', f, 190*e*v)
     return tb
@@ -233,45 +230,45 @@ def _(C):
     for f in C.all(): t = C.t(f); IV.crawl(inv, f, 4+16.5*t, Q, head=(-20, 0, 16*nz(t*15, 2)), jaw=38, stride=6, lift=1.6); C.cam.set(f, (-.2, .6, 8.0), (-.6, 12, 9.0), 22, roll=.12*math.sin(t*9), shake=.4, t=t*2)
 
 def downtown(L=118):
-    """rua comercial da cidade morta: paredoes dos dois lados para o monstro escalar"""
-    P = S.Pal(True); a = Acc(); rg = np.random.default_rng(21); a.box((0, 40, -.55), (120, 260, 1), P('conc'), 0); a.box((0, 40, -.02), (15, 220, .08), P('road'), 0)
+    """rua comercial da cidade morta: predios altos dos dois lados para o monstro escalar"""
+    P = S.Pal(True); a = Acc(); rg = np.random.default_rng(21); a.box((0, 40, -.55), (160, 260, 1), P('conc'), 0); a.box((0, 40, -.02), (15, 220, .08), P('road'), 0)
     for y in np.arange(-60, 150, 7): a.box((0, y, .035), (.45, 3.4, .02), P('line'), 0)
     for s in (-1, 1):
         a.box((s*7.7, 40, .12), (.5, 220, .36), P('curb'), .05); [a.box((s*10.2, y, .08), (4.6, 4.1, .34), P('walk'), .04, (rg.uniform(-.02, .02), rg.uniform(-.03, .03), 0)) for y in np.arange(-60, 150, 4.2)]; y = -50; i = 0
         while y < 135:
-            w = rg.uniform(13, 19); h = rg.uniform(24, 38); c = P(('tan', 'brick', 'tow1', 'tow3', 'blue', 'pink')[(i+(s > 0)*2) % 6]); a.box((s*18.5, y+w/2, h/2), (12, w-.15, h), c, 0); a.box((s*12.4, y+w/2, h), (.9, w, .8), P('trim'), .05); a.box((s*12.4, y+w/2, 6.6), (.7, w, .6), P('trim'), .05)
-            n = int(w//3.4)
+            w = rg.uniform(20, 27); h = rg.uniform(42, 64); c = P(('tan', 'brick', 'tow1', 'pink', 'blue', 'yel')[(i+(s > 0)*2) % 6]); a.box((s*20.5, y+w/2, h/2), (16, w-.2, h), c, 0); a.box((s*12.3, y+w/2, h), (1.4, w, 1.3), P('trim'), .05); a.box((s*12.35, y+w/2, 10.6), (.9, w, .8), P('trim'), .05)
+            n = int(w//5.4)
             for q in range(n):
-                yy = y+w/2+(q-(n-1)/2)*3.3
-                for z in np.arange(9.2, h-2, 4.3): S.window(a, P, (s*12.47, yy, z), 1.8, 2.5, 3 if s > 0 else 1, rg, True)
-            a.box((s*12.45, y+w/2, 3.2), (.2, w-3, 4.2), P('glass'), 0); [a.box((s*12.35, y+1.5+q*(w-3)/4, 3.2), (.25, .25, 4.6), P('black'), 0) for q in range(5)]
-            if rg.random() < .75: a.box((s*11.4, y+w/2, 6.0), (2.6, w-2.5, .2), P(('c1', 'mail', 'grass')[i % 3]), .02, (0, s*.38, 0)); a.box((s*12.1, y+w/2, 7.9), (.3, w-5, 1.5), P(('yel', 'c2', 'red')[i % 3]), .05, (rg.uniform(-.06, .06), 0, 0))
+                yy = y+w/2+(q-(n-1)/2)*5.3
+                for z in np.arange(15, h-3, 7.2): S.window(a, P, (s*12.47, yy, z), 2.9, 4.1, 3 if s > 0 else 1, rg, True)
+            a.box((s*12.45, y+w/2, 4.6), (.2, w-4, 7.6), P('glass'), 0); [a.box((s*12.35, y+2+q*(w-4)/4, 4.6), (.35, .35, 8.2), P('black'), 0) for q in range(5)]
+            if rg.random() < .75: a.box((s*11.2, y+w/2, 8.9), (3.0, w-3.5, .3), P(('c1', 'mail', 'green')[i % 3]), .02, (0, s*.38, 0)); a.box((s*12.1, y+w/2, 12.2), (.35, w-7, 2.2), P(('yel', 'c2', 'red')[i % 3]), .05, (rg.uniform(-.06, .06), 0, 0))
             y += w; i += 1
     D = [P('conc'), P('wood'), P('trim')]
-    for _ in range(420): x, y = rg.uniform(-12, 12), rg.uniform(-40, 116); q = rg.uniform(.1, .5); a.box((x, y, q*.25), (q*rg.uniform(.6, 2.2), q, q*.5), D[rg.integers(3)], .02, (rg.uniform(-.4, .4), rg.uniform(-.4, .4), rg.uniform(0, 3)))
+    for _ in range(360): x, y = rg.uniform(-12, 12), rg.uniform(-40, 116); q = rg.uniform(.12, .6); a.box((x, y, q*.25), (q*rg.uniform(.6, 2.2), q, q*.5), D[rg.integers(3)], .02, (rg.uniform(-.4, .4), rg.uniform(-.4, .4), rg.uniform(0, 3)))
     a.obj('dt'); lamps = []; LP = S.lamp(P).obj('lampd'); LP.hide_render = True
-    for i, y in enumerate(np.arange(-20, 112, 19)):
-        s = 1 if i % 2 else -1; n = bpy.data.objects.new('l%d' % i, LP.data); bpy.context.scene.collection.objects.link(n); n.location = (s*8.4, y, 0); n.rotation_euler = (0, .04*s, 0 if s > 0 else PI); lamps.append(n)
-    for i, (x, y, r, c) in enumerate([(5.2, 6, .3, 'c1'), (-5.4, 24, 2.8, 'c2'), (5.0, 41, -.5, 'c4'), (5.4, 60, .2, 'c3'), (5.5, 78, 2.7, 'c1')]): o = S.car(P, c, c == 'c3').obj('cd%d' % i); o.location = (x, y, -.15); o.rotation_euler = (.03, -.05, r)
+    for i, y in enumerate(np.arange(-20, 112, 24)):
+        s = 1 if i % 2 else -1; n = bpy.data.objects.new('l%d' % i, LP.data); bpy.context.scene.collection.objects.link(n); n.location = (s*8.6, y, 0); n.scale = (S.LS,)*3; n.rotation_euler = (0, .04*s, 0 if s > 0 else PI); lamps.append(n)
+    for i, (x, y, r, c) in enumerate([(5.4, 6, .3, 'c1'), (-5.8, -14, 2.8, 'c2'), (5.6, 30, -.4, 'c4'), (5.6, 60, .2, 'c3'), (5.7, 78, 2.7, 'c1')]): o = S.car(P, c, c == 'c3').obj('cd%d' % i); o.location = (x, y, -.2); o.scale = (1.35,)*3; o.rotation_euler = (.03, -.05, r)
     S2.bunker(112); return P, lamps
 WALL = lambda s, z: (lambda q: ((s*12.0, q, z+1.2*math.sin(q*.11)), (0, 1, 0), (-s, 0, 0)))
 RUNV = 15.5
 @shot('s22', 45.4, 47.4, 'chase', mb=True)
 def _(C):
-    P, L = downtown(); deadlight(1.5, 20, .85); inv = IV.Invertido(W+'/inv.npz'); d = C.dec(lambda t: dict(FC.exp('scream'), mo=.18+.07*math.sin(t*22)), False); fl = follow('fl', 190, '#dff5ea', 3, (-3, 6, 6)); flickerlamps(C, L, (0, 26, 0), 3); ii = light('AREA', 'ii', (3, 34, 15), 2600, '#dff5ea', 6, target=(12, 16, 11)); path = WALL(1, 10)
+    P, L = downtown(); deadlight(1.5, 20, .85); inv = IV.Invertido(W+'/inv.npz'); d = C.dec(lambda t: dict(FC.exp('scream'), mo=.20), False); fl = follow('fl', 190, '#dff5ea', 3, (-3, 6, 6)); flickerlamps(C, L, (0, 26, 0), 3); ii = light('AREA', 'ii', (4, 34, 18), 1500, '#bfe0ff', 6, target=(12, 16, 9)); path = WALL(1, 8.6)
     for f in C.all():
-        t = C.t(f); y = 6+RUNV*t; P_, dz = gait(t*RUNV/STRIDE_RUN, 1); d.pose(f, (-.8+.5*math.sin(t*3), y, 0), PI, add(P_, dict(neck=(0, 0, 40*smooth(t, .9, 1.15)*(1-smooth(t, 1.5, 1.7))))), dz); put(fl, f, (-.8, y, 0)); IV.crawl(inv, f, -4+17*t, path, head=(-18, 0, -10+10*nz(t*9, 2)), jaw=30, stride=6.4, lift=1.6, height=1.5)
-        C.cam.set(f, (-3.2, y+11.5-t*.6, 2.1), (2.6, y-3, lerp(6.6, 7.2, t/2)), 23, roll=.06, shake=.42, t=t*1.7)
+        t = C.t(f); y = 6+RUNV*t; P_, dz = gait(t*RUNV/STRIDE_RUN, 1); d.pose(f, (-.8+.5*math.sin(t*3), y, 0), PI, add(P_, dict(neck=(0, 0, 40*smooth(t, .9, 1.15)*(1-smooth(t, 1.5, 1.7))))), dz); put(fl, f, (-.8, y, 0)); IV.crawl(inv, f, -.6+17*t, path, head=(-18, 0, -10+10*nz(t*9, 2)), jaw=30, stride=6.4, lift=1.6, height=1.5)
+        C.cam.set(f, (-3.0, y+12.0-t*.6, 2.1), (2.9, y-3, lerp(6.4, 7.0, t/2)), 21, roll=.06, shake=.42, t=t*1.7)
 @shot('s23', 47.4, 49.35, 'chase', mb=True)
 def _(C):
-    P, L = downtown(); deadlight(1.5, 100, .85); inv = IV.Invertido(W+'/inv.npz'); d = C.dec(lambda t: dict(FC.exp('scream'), mo=.16+.07*math.sin(t*20), px=.7), False); fl = follow('fl', 190, '#dff5ea', 3, (-5, 3, 5)); flickerlamps(C, L, (0, 50, 0), 3); ii = follow('ii', 2600, '#dff5ea', 5, (-6, 5, 7)); path = WALL(1, 11.5)
+    P, L = downtown(); deadlight(1.5, 100, .85); inv = IV.Invertido(W+'/inv.npz'); d = C.dec(lambda t: dict(FC.exp('scream'), mo=.20, px=.7), False); fl = follow('fl', 190, '#dff5ea', 3, (-5, 3, 5)); flickerlamps(C, L, (0, 50, 0), 3); ii = follow('ii', 2600, '#dff5ea', 5, (-6, 5, 7)); path = WALL(1, 11.5)
     for f in C.all():
         t = C.t(f); y = 32+RUNV*t; P_, dz = gait(.3+t*RUNV/STRIDE_RUN, 1); d.pose(f, (-1.2, y, 0), PI, add(P_, dict(neck=(-6, 0, -34*smooth(t, .35, .6)*(1-smooth(t, 1.2, 1.45))))), dz); put(fl, f, (-1.2, y, 0)); s = y+2.6+1.2*t; put(ii, f, (11, s, 6), (12, s, 10)); IV.crawl(inv, f, s, path, head=(-22, 30, 20+12*nz(t*9, 5)), jaw=28, stride=6.4, lift=1.6, height=1.5)
         C.cam.set(f, (-10.4, y+2.8+1.2*t, 2.6), (3.0, y+.6, 6.5), 21, roll=-.05, shake=.38, t=t*1.7)
 @shot('s24', 49.35, 50.55, 'chase', mb=True)
 def _(C):
     """salto de um predio ao outro por cima dele"""
-    P, L = downtown(); deadlight(1.6, 20, 1.0); inv = IV.Invertido(W+'/inv.npz'); d = C.dec(lambda t: dict(FC.exp('scream'), mo=.2), False); fl = follow('fl', 170, '#dff5ea', 3, (-2, 6, 4)); flickerlamps(C, L, (0, 72, 0), 2); ii = light('AREA', 'ii', (0, 72, 10.5), 1500, '#dff5ea', 5, target=(0, 72, 20))
+    P, L = downtown(); deadlight(1.6, 20, 1.0); inv = IV.Invertido(W+'/inv.npz'); d = C.dec(lambda t: dict(FC.exp('scream'), mo=.2), False); fl = follow('fl', 170, '#dff5ea', 3, (-2, 6, 4)); flickerlamps(C, L, (0, 72, 0), 2); ii = light('AREA', 'ii', (0, 72, 10.5), 700, '#dff5ea', 5, target=(0, 72, 20))
     for f in C.all():
         t = C.t(f); y = 58+RUNV*t; P_, dz = gait(t*RUNV/STRIDE_RUN, 1); d.pose(f, (.4, y, 0), PI, add(P_, dict(neck=(-20, 0, 0))), dz); put(fl, f, (.4, y, 0)); u = min(1, max(0, (t-.12)/.85)); x = lerp(10.6, -10.6, u); z = 14.5+7.5*math.sin(PI*u)-2.5*u; yy = 63+13*u; R = u*PI
         nrm = Vector((-math.cos(R), 0, -math.sin(R)*.8)); M = IV.frame((x, yy, z), -nrm, (-.45*math.sin(R), .75, .25*math.cos(R))); q = {}; po = {}; X = Vector((x, yy, z)); sp = math.sin(PI*u)
@@ -280,7 +277,7 @@ def _(C):
 @shot('s25', 50.55, 51.7, 'chase', mb=True)
 def _(C):
     """visto de dentro do bunker"""
-    P, L = downtown(); deadlight(1.6, 20, 1.0); inv = IV.Invertido(W+'/inv.npz'); d = C.dec(lambda t: dict(FC.exp('scream'), mo=.17+.08*math.sin(t*24)), False); fl = follow('fl', 420, '#ffe6d8', 3, (2.4, 6.5, 6)); light('POINT', 'rd', (0, 110, 8), 700, '#ff3018', .4); light('AREA', 'in', (0, 121, 7), 260, '#ff5030', 3, target=(0, 112, 3)); ii = follow('ii', 1700, '#dff5ea', 4, (3, 8, 7)); path = lambda q: ((-4.3, q, 0), (0, 1, 0), (0, 0, 1))
+    P, L = downtown(); deadlight(1.6, 20, 1.0); inv = IV.Invertido(W+'/inv.npz'); d = C.dec(lambda t: dict(FC.exp('scream'), mo=.20), False); fl = follow('fl', 420, '#ffe6d8', 3, (2.4, 6.5, 6)); light('POINT', 'rd', (0, 110, 8), 700, '#ff3018', .4); light('AREA', 'in', (0, 121, 7), 260, '#ff5030', 3, target=(0, 112, 3)); ii = follow('ii', 1700, '#dff5ea', 4, (3, 8, 7)); path = lambda q: ((-4.3, q, 0), (0, 1, 0), (0, 0, 1))
     for f in C.all():
         t = C.t(f); y = 94+RUNV*1.05*t; P_, dz = gait(.2+t*RUNV/STRIDE_RUN, 1); d.pose(f, (.2, y, 0), PI, P_, dz); put(fl, f, (.2, y, 0)); s = 81+19*t; put(ii, f, (-4.3, s, 0), (-4.3, s, 3)); IV.crawl(inv, f, s, path, head=(-12, 0, 14*nz(t*9, 5)), jaw=34, stride=6.4, lift=1.8, height=3.7, wide=1.35); C.cam.set(f, (1.0, 121-.6*t, 2.5), (-.9, 100, 5.2), 23, roll=.03, shake=.3, t=t*1.7)
 def corr(C, T0off=0):
@@ -293,7 +290,7 @@ def corr(C, T0off=0):
 CEIL = lambda s: ((.5*math.sin(s*.12), s, 9.0), (0, 1, 0), (0, 0, -1))
 @shot('s26', 51.7, 53.25, 'corr', mb=True)
 def _(C):
-    K = corr(C); inv = IV.Invertido(W+'/inv.npz'); d = C.dec(lambda t: dict(FC.exp('scream'), mo=.17+.08*math.sin(t*24)), False); fl = follow('fl', 240, '#ffd8cc', 2.5, (1.6, 6, 5.4)); V = 17; ir = follow('ir', 420, '#ff6a50', 2.5, (2.2, 2.2, -5))
+    K = corr(C); inv = IV.Invertido(W+'/inv.npz'); d = C.dec(lambda t: dict(FC.exp('scream'), mo=.20), False); fl = follow('fl', 240, '#ffd8cc', 2.5, (1.6, 6, 5.4)); V = 17; ir = follow('ir', 420, '#ff6a50', 2.5, (2.2, 2.2, -5))
     for f in C.all():
         t = C.t(f); y = 20+V*t; P_, dz = gait(t*V/STRIDE_RUN, 1); d.pose(f, (-.95, y, 0), PI, P_, dz); put(fl, f, (-.95, y, 0)); s = y-6.8+1.0*t; IV.crawl(inv, f, s, CEIL, head=(-12, 0, 0, 14*nz(t*11, 5)), jaw=36, stride=6.4, lift=1.4, height=1.4, wide=.8); put(ir, f, (0, s, 9), (0, s, 9))
         for D in K['doors']: set_ = smooth(y-D[0], 1.0, 5.2)*.62; S2.set_door(D, f, set_)
@@ -366,7 +363,7 @@ def _(C):
 @shot('s35', 69.6, 70.5, 'mon', mb=True)
 def _(C):
     """bote na camera"""
-    K = mon(C, .8, 'b'); inv = IV.Invertido(W+'/inv.npz'); light('AREA', 'ir', (4, 30, 12), 900, '#a9d8ff', 4, target=(0, 22, 14)); k = light('AREA', 'ik', (1.5, 11.5, 6), 260, '#d8ecff', 2, target=(0, 20, 13)); light('AREA', 'al', (-6, 20, 10), 700, '#ff2a14', 3, target=(0, 20, 13))
+    K = mon(C, .8, 'b'); inv = IV.Invertido(W+'/inv.npz'); light('AREA', 'ir', (4, 30, 12), 900, '#a9d8ff', 4, target=(0, 22, 14)); k = light('AREA', 'ik', (1.5, 11.5, 6), 110, '#d8ecff', 2, target=(0, 20, 13)); light('AREA', 'al', (-6, 20, 10), 700, '#ff2a14', 3, target=(0, 20, 13))
     for f in C.all():
         t = C.t(f); u = smooth(t, .26, .88)**1.3; p = Vector((0, lerp(24.6, 18.4, u), lerp(16.6, 9.3, u))); n = Vector((0, lerp(0, -.5, u), -1)); T = Vector((0, -1, lerp(0, -.55, u))); q = {}; po = {}; cp = Vector((.35, 11.2, 5.9))
         for g, sd, hf, hs in (('aL', 1, 4.2, 2.7), ('aR', -1, 4.6, 2.5), ('lL', 1, -2.6, 1.9), ('lR', -1, -2.6, 1.9)):

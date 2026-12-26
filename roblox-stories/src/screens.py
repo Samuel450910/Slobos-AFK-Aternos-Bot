@@ -26,15 +26,16 @@ def msg(path, l1, l2, l3, feed, flabel, dot, zone, col=(255, 46, 30)):
     for r, a in ((52, 70), (36, 130), (20, 255)): c.drawCircle(*dot, r, P(*col, a))
     f = F(40); c.drawString(zone, 700, 924, f, P(*col)); c.restore(); a = sf.makeImageSnapshot().toarray(colorType=skia.kRGBA_8888_ColorType)[..., :3].copy(); a[::4] = (a[::4]*.8).astype(np.uint8); cv2.imwrite(path, a[..., ::-1])
 if __name__ == '__main__':
-    import post, re
+    import post, re, tempo as TP
     LK = dict(re.findall(r"@shot\('(s\d+)', [\d.]+, [\d.]+, '(\w+)'", open(os.path.dirname(os.path.abspath(__file__))+'/shots.py').read()))
     def pr(n, f):
-        """quadro f do plano final; na previa, o mais proximo que existir"""
+        """quadro na fracao f do plano; na previa, o mais proximo que existir"""
+        f = f*(TP.TL[n][3]-TP.TL[n][2])
         fs = sorted(glob.glob(f'{W}/{sys.argv[1]}/{n}/*.exr')); p = min(fs, key=lambda q: abs(int(os.path.basename(q)[:4])-f)); return post.fx(*post.load(p), LK[n], out=None)
     # ele sempre foi observado: a cidade original, a passagem, a cidade abandonada e a propria fuga
-    L = [('s03', 60, .60, 'CIDADE A'), ('s07', 54, .50, 'PASSAGEM'), ('s10', 16, .62, 'CIDADE B'), ('s01', 40, .52, 'CAM 01'), ('s16', 40, .45, 'CAM 07'), ('s09', 48, .45, 'CAM 10'), ('s05', 34, .52, 'CAM 04'), ('s22', 30, .58, 'CAM 16'),
-         ('s04', 26, .60, 'BARREIRA'), ('s15', 44, .55, 'CAM 06'), ('s11', 34, .50, 'CAM 13'), ('s25', 12, .52, 'CAM 25'), ('s23', 24, .45, 'CAM 19'), ('s03', 24, .55, 'CAM 02'), ('s26', 12, .45, 'CAM 28'), ('s28', 14, .50, 'CAM 31')]
+    L = [('s03', 0.71, .60, 'CIDADE A'), ('s07', 0.96, .50, 'PASSAGEM'), ('s10', 0.30, .62, 'CIDADE B'), ('s01', 0.54, .52, 'CAM 01'), ('s16', 0.45, .45, 'CAM 07'), ('s09', 0.63, .45, 'CAM 10'), ('s05', 0.52, .52, 'CAM 04'), ('s22', 0.62, .58, 'CAM 16'),
+         ('s04', 0.39, .60, 'BARREIRA'), ('s15', 0.58, .55, 'CAM 06'), ('s11', 0.57, .50, 'CAM 13'), ('s25', 0.43, .52, 'CAM 25'), ('s23', 0.51, .45, 'CAM 19'), ('s03', 0.29, .55, 'CAM 02'), ('s26', 0.32, .45, 'CAM 28'), ('s28', 0.44, .50, 'CAM 31')]
     atlas([(crop(pr(n, f), cy=c), l) for n, f, c, l in L], W+'/tex/atlas.png')
     dim = lambda x: (x.astype(np.float32)*.80).astype(np.uint8)
-    msg(W+'/tex/msg204.png', 'EXPERIMENTO 204', 'PARTICIPANTE', 'FORA DA ÁREA.', dim(crop(pr('s02', 14), 560/340, .44)), 'CIDADE A', (1480, 772), 'SINAL FORA DA CIDADE A')
-    msg(W+'/tex/msg001.png', 'EXPERIMENTO 001', 'LOCALIZAÇÃO', 'ATUALIZADA.', np.clip(crop(pr('s16', 44), 560/340, .42).astype(np.float32)*1.6, 0, 255).astype(np.uint8), 'CAM 07 - VAZIA', (1480, 772), 'NOVA POSIÇÃO: CONTROLE')
+    msg(W+'/tex/msg204.png', 'EXPERIMENTO 204', 'PARTICIPANTE', 'FORA DA ÁREA.', dim(crop(pr('s02', .40), 560/340, .44)), 'CIDADE A', (1480, 772), 'SINAL FORA DA CIDADE A')
+    msg(W+'/tex/msg001.png', 'EXPERIMENTO 001', 'LOCALIZAÇÃO', 'ATUALIZADA.', np.clip(crop(pr('s16', .50), 560/340, .42).astype(np.float32)*1.6, 0, 255).astype(np.uint8), 'CAM 07 - VAZIA', (1480, 772), 'NOVA POSIÇÃO: CONTROLE')

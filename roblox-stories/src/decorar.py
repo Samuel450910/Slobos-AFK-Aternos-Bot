@@ -10,7 +10,7 @@ def textures(d):
     rg = np.random.default_rng(3)
     # cabelo "bacon": faixas claras/escuras ao longo da mecha
     h, w = 512, 256; x = np.linspace(0, 1, w)
-    base = np.array([172, 84, 14.]); hi = np.array([250, 186, 62.]); lo = np.array([92, 34, 4.])
+    base = np.array([150, 70, 12.]); hi = np.array([246, 172, 54.]); lo = np.array([58, 20, 3.])
     k = .5 + .5*np.sin(x*2*np.pi*3.0 + .6) ; k2 = .5 + .5*np.sin(x*2*np.pi*5 + 2)
     yy = np.linspace(0, 1, h)[:, None]
     wob = .5 + .5*np.sin(x[None]*19 + yy*5)
@@ -65,7 +65,7 @@ class Decorar:
         for sd, k in ((1, 'L'), (-1, 'R')):
             j['sh'+k] = e('sh'+k, (sd*1.02, 0, 1.36), j['waist']); j['el'+k] = e('el'+k, (sd*.36, 0, -.92), j['sh'+k]); j['ha'+k] = e('ha'+k, (0, 0, -.72), j['el'+k])
             j['hi'+k] = e('hi'+k, (sd*.5, 0, 0), j['hips']); j['kn'+k] = e('kn'+k, (0, 0, -.98), j['hi'+k]); j['an'+k] = e('an'+k, (0, 0, -.90), j['kn'+k])
-        skin = mat('skin', SKIN, .42, spec=.35); blk = mat('jacket', '#121214', .62, spec=.35, bump=.12, scale=3); blk2 = mat('jacket2', '#26272b', .6)
+        skin = mat('skin', SKIN, .32, spec=.45); blk = mat('jacket', '#141416', .42, spec=.5); blk2 = mat('jacket2', '#26272b', .6)
         jeans = imgmat('jeans', tex+'/jeans.png', .85, ext='REPEAT'); shirt = imgmat('shirt', tex+'/shirt.png', .7)
         white = mat('shoe', '#ececef', .45); sole = mat('sole', '#d4d4da', .6); sock = mat('sock', '#0b0b0d', .7); rip = mat('rip', '#30363a', .8); st = mat('stitch', '#3d6a4a', .8)
         def part(n, f, parent):
@@ -142,7 +142,7 @@ class Decorar:
         part('neck', lambda a: a.cyl((0, 0, -.16), (0, 0, .2), .34, skin, n=20), j['neck'])
         s.hair(tex); s.sword()
     def hair(s, tex):
-        m = imgmat('hair', tex+'/hair.png', .46, spec=.5); C = (0, .05, .75); V = []; F = []; U = []
+        m = imgmat('hair', tex+'/hair.png', .24, spec=.8); C = (0, .05, .75); V = []; F = []; U = []
         def st(p, w, th=.10, tp=(.6, .85)):
             v, f, u = _sweep(p, w, th, C, taper=tp); o = sum(map(len, V)); V.append(v); F.extend([tuple(i+o for i in q) for q in f]); U.extend(u)
         # camada interna (couro) + mechas de tras
@@ -170,7 +170,7 @@ class Decorar:
         st([(-.20, .30, 1.52), (-.34, .10, 1.72), (-.46, -.06, 1.80), (-.62, -.16, 1.72)], .24, .09, (.8, .35))
         st([(.02, .40, 1.50), (.10, .10, 1.72), (.30, -.10, 1.74), (.52, -.24, 1.62)], .32, .09, (.8, .5))
         o = meshobj('D_hair', np.vstack(V), F, m, U, False, s.j['neck'])
-        cap = Acc(); cap.blob((0, .10, .86), .70, mat('scalp', '#6b2b08', .6), amp=0, sq=(1.05, .92, .98)); c = cap.obj('D_scalp', s.j['neck'])
+        cap = Acc(); cap.blob((0, .10, .86), .70, mat('scalp', '#4a1e06', .5), amp=0, sq=(1.05, .92, .98)); c = cap.obj('D_scalp', s.j['neck'])
         o.location.z = c.location.z = -.03
         return o
     def sword(s):

@@ -6,13 +6,13 @@ from sets import *
 
 def brick(name, c1, c2, mortar, sc=1.0, axis='x'):
     if name in rbM(): return rbM()[name]
-    m = mat(name, c1, .85); nt = m.node_tree; N, L = nt.nodes, nt.links; b = next(n for n in N if n.type == 'BSDF_PRINCIPLED')
+    m = mat(name, c1, .5); nt = m.node_tree; N, L = nt.nodes, nt.links; b = next(n for n in N if n.type == 'BSDF_PRINCIPLED')
     g = N.new('ShaderNodeNewGeometry'); s = N.new('ShaderNodeSeparateXYZ'); c = N.new('ShaderNodeCombineXYZ'); L.new(g.outputs['Position'], s.inputs[0])
     L.new(s.outputs['Y' if axis == 'x' else 'X'], c.inputs[0]); L.new(s.outputs['Z'], c.inputs[1])
     t = N.new('ShaderNodeTexBrick'); t.inputs['Scale'].default_value = sc; t.inputs['Mortar Size'].default_value = .035; t.inputs['Brick Width'].default_value = 1.25; t.inputs['Row Height'].default_value = .5; t.inputs['Bias'].default_value = -.2
     t.inputs['Color1'].default_value = (*srgb(c1), 1); t.inputs['Color2'].default_value = (*srgb(c2), 1); t.inputs['Mortar'].default_value = (*srgb(mortar), 1)
     L.new(c.outputs[0], t.inputs['Vector']); L.new(t.outputs['Color'], b.inputs['Base Color'])
-    bp = N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = .5; bp.inputs['Distance'].default_value = .08; bp.invert = True; L.new(t.outputs['Fac'], bp.inputs['Height']); L.new(bp.outputs[0], b.inputs['Normal'])
+    bp = N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = .35; bp.inputs['Distance'].default_value = .08; bp.invert = True; L.new(t.outputs['Fac'], bp.inputs['Height']); L.new(bp.outputs[0], b.inputs['Normal'])
     return m
 def rbM():
     import rb; return rb._M
@@ -28,7 +28,7 @@ def crate(a, c, s, r, m, m2):
 
 def alley():
     """beco da cidade viva, a noite, terminando na barreira. devolve a chapa que esconde o buraco"""
-    a = Acc(); b1 = brick('bk1', '#7d4436', '#64352b', '#3f3a38'); b2 = brick('bk2', '#5b5f6b', '#4a4d58', '#30323a'); K = mat('blk', '#1a1b1f', .5, .3); st = mat('steel', '#5d646c', .4, .7, grime=.4); gr = mat('dump', '#2f6a4a', .5, .2, grime=.5)
+    a = Acc(); b1 = brick('bk1', '#a8543f', '#8f4434', '#4d4644', .55); b2 = brick('bk2', '#66708c', '#566078', '#363c4c', .55); K = mat('blk', '#1a1b1f', .5, .3); st = mat('steel', '#5d646c', .4, .7, grime=.4); gr = mat('dump', '#2f6a4a', .5, .2, grime=.5)
     w1 = mat('crw', '#8d6238', .8, grime=.3); w2 = mat('crw2', '#6d4826', .8); fl = mat('afl', '#4b4e55', .55, grime=.5, gcol='#22242a', bump=.4); wat = mat('water', '#0d1118', .04, spec=.8); cb = mat('card', '#b08a5a', .9)
     a.box((-9, -10, 13), (10, 46, 26), b1, 0); a.box((9, -10, 13), (10, 46, 26), b2, 0); a.box((0, -8, -.25), (60, 60, .5), fl, 0)
     for s in (-1, 1):
@@ -56,7 +56,7 @@ def alley():
     s.box((0, -.1, 5.1), (4.1, .1, .25), cg, .02); s.box((0, -.1, .8), (4.1, .1, .25), cg, .02); o = s.obj('sheet'); o.location = (0, 11.2, 0); o.rotation_euler = (-.10, 0, 0); return o
 
 def tunnel(y0, L, ex=0, z0=0):
-    a = Acc(); c = mat('tun', '#454c50', .8, grime=.7, bump=.4); s = mat('tunr', '#2a2f33', .5, .5)
+    a = Acc(); c = mat('tun', '#5a676e', .45, stud=1); s = mat('tunr', '#2a2f33', .5, .5)
     for x in (-1, 1): a.box((x*1.95, y0+L/2, 3.0), (.6, L, 6.6), c, 0)
     a.box((0, y0+L/2, 6.2), (4.4, L, .6), c, 0); a.box((0, y0+L/2, -.2), (4.4, L, .5), c, 0)
     for y in np.arange(y0, y0+L, 2.0): [a.box((x*1.6, y, 2.95), (.22, .3, 5.9), s, .03) for x in (-1, 1)]; a.box((0, y, 5.8), (3.3, .3, .22), s, .03)
@@ -74,7 +74,7 @@ def curtain(name, c, w, h, rz, m, seed=0, folds=9, tear=.5):
 
 def gallery(flick=None):
     """loja abandonada: teto em grade, lampadas fluorescentes e lencois pendurados (referencia do monstro)"""
-    H = 11.; a = Acc(); wl = mat('gw', '#8f9a90', .85, grime=.75, gcol='#2b332d', scale=.6, bump=.2); fl = mat('gf', '#7f897f', .32, grime=.8, gcol='#20261f', scale=.8); T = mat('gt', '#59625b', .6, .3); pn = mat('gp', '#a3ada2', .9, grime=.7, gcol='#39423a'); dk = mat('gd', '#0a0d0b', .95); K = mat('blk', '#14161a', .5)
+    H = 11.; a = Acc(); wl = mat('gw', '#7fa8b8', .45, grime=.5, gcol='#2c4a5a', scale=.6); fl = mat('gf', '#c9b99a', .22, grime=.5, gcol='#4a4038', scale=.8); T = mat('gt', '#4a5a66', .6, .3); pn = mat('gp', '#b4c0c4', .9, grime=.6, gcol='#3c4a52'); dk = mat('gd', '#0a0d0b', .95); K = mat('blk', '#14161a', .5)
     a.box((0, 22, -.25), (20, 50, .5), fl, 0); a.box((-9.3, 22, H/2), (.6, 50, H), wl, 0); a.box((9.3, 22, H/2), (.6, 50, H), wl, 0); a.box((0, 47, H/2), (20, .6, H), wl, 0); a.box((0, 22, H+3.4), (20, 50, .4), dk, 0)
     for s in (-1, 1): a.box((s*6.4, -2.6, H/2), (7.4, .6, H), wl, 0)
     a.box((0, -2.6, 9), (6, .6, 4.2), wl, 0); [a.box((s*2.75, -2.6, 3.4), (.35, .8, 7), T, .05) for s in (-1, 1)]
@@ -90,20 +90,20 @@ def gallery(flick=None):
     for x, y in ((6.2, 6), (6.0, 17), (-6.0, 34), (5.6, 33)):
         a.box((x, y, 1.5), (3.0, 4.2, .2), T, .03); [a.box((x+i*1.3, y+j*1.9, .75), (.15, .15, 1.5), T, 0) for i in (-1, 1) for j in (-1, 1)]
         for _ in range(5): q = rg.uniform(.4, .9); a.box((x+rg.uniform(-1, 1), y+rg.uniform(-1.6, 1.6), 1.6+q/2), (q*.8, q*.8, q), K, .05, (0, 0, rg.uniform(0, 3)))
-    a.obj('gallery'); sh = mat('sheetc', '#c3cbbf', .9, grime=.6, gcol='#4a524a', scale=1.4)
+    a.obj('gallery'); sh = mat('sheetc', '#c9483c', .6, grime=.4, gcol='#5a1f22', scale=1.4)
     for i, (x, y, w, r, h) in enumerate([(8.6, 6, 13, math.pi/2, 10.6), (8.6, 20, 13, math.pi/2, 10.4), (8.5, 34, 14, math.pi/2, 10.6), (6.0, 26.5, 5.5, .15, 9.6), (-6.4, 40, 6, -.1, 10.4), (2, 43.5, 13, 0, 10.6), (-8.7, 32, 12, math.pi/2, 10.4)]): curtain('cur%d' % i, (x, y, H-.1), w, h, r, sh, i, w*.85)
     for x, y in ((6.0, 33), (6.2, 6)): 
         t = Acc(); t.blob((x, y, 1.3), 2.35, sh, 4, .10, 3, (.80, 1.05, .62)); t.obj('cloth')
     tubes = []
     for i, (x, y) in enumerate([(-4.5, 3), (3, 9), (-4.5, 15), (4.5, 22), (-4.5, 28), (3, 36)]):
-        m = mat('tube%d' % i, '#ffffff', .4, emit=9, ecol='#e6fff0'); b = Acc(); b.box((x, y, H-.35), (.95, 5.0, .22), T, .03); b.box((x-.2, y, H-.50), (.2, 4.7, .14), m, .03); b.box((x+.2, y, H-.50), (.2, 4.7, .14), m, .03); b.obj('tb%d' % i)
-        l = light('AREA', 'tl%d' % i, (x, y, H-.62), 190, '#dcf5e6', .9, rot=(0, 0, 0), sy=4.6); tubes.append((m, l))
+        m = mat('tube%d' % i, '#ffffff', .4, emit=9, ecol='#e4f6ff'); b = Acc(); b.box((x, y, H-.35), (.95, 5.0, .22), T, .03); b.box((x-.2, y, H-.50), (.2, 4.7, .14), m, .03); b.box((x+.2, y, H-.50), (.2, 4.7, .14), m, .03); b.obj('tb%d' % i)
+        l = light('AREA', 'tl%d' % i, (x, y, H-.62), 190, '#dff0ff', .9, rot=(0, 0, 0), sy=4.6); tubes.append((m, l))
     im = claw_png(W+'/tex/claw.png'); cm = imgmat('claw', im, .55, alpha=True, spec=.2); quadimg('claws', (-8.97, 12.5, 5.4), 6.2, 10.6, cm, math.pi/2, math.pi/2)
     im2 = claw_png(W+'/tex/claw2.png', 900, 1900, 8, 11); cm2 = imgmat('claw2', im2, .55, alpha=True, spec=.2); q = quadimg('claws2', (-3.6, 17.2, H-.06), 5.6, 11.5, cm2, math.pi, 0); q.rotation_euler = (math.pi, 0, math.radians(148))
     return tubes
 
 def corridor(L=132, doors=(24, 48, 72, 96), final=120):
-    H, X = 9.0, 4.6; a = Acc(); wl = mat('cw', '#6b7479', .5, .4, grime=.6, gcol='#22282b', scale=.5); rb_ = mat('cr', '#2f363b', .45, .6); fl = mat('cf', '#4c5357', .28, .3, grime=.6, gcol='#1b1f21'); hz = mat('chz', '#c8921c', .6); K = mat('blk', '#14161a', .5); gt = mat('cgt', '#22272a', .5, .6)
+    H, X = 9.0, 4.6; a = Acc(); wl = mat('cw', '#7c8790', .4, stud=1); rb_ = mat('cr', '#2f363b', .45, .6); fl = mat('cf', '#4c5357', .28, .3, grime=.6, gcol='#1b1f21'); hz = mat('chz', '#c8921c', .6); K = mat('blk', '#14161a', .5); gt = mat('cgt', '#22272a', .5, .6)
     a.box((0, L/2, -.25), (2*X, L, .5), fl, 0); a.box((0, L/2, H+.25), (2*X, L, .5), wl, 0)
     for s in (-1, 1):
         a.box((s*(X+.25), L/2, H/2), (.5, L, H), wl, 0); a.box((s*(X-.1), L/2, 1.1), (.25, L, .3), hz, .02)
@@ -172,7 +172,7 @@ def monitor(atlas, main=None, n=(4, 4)):
 
 def bunker(y=112, x=0):
     """entrada da instalacao no fim da rua"""
-    a = Acc(); c = mat('bkc', '#5c645f', .85, grime=.8, bump=.3); s = mat('bks', '#262c2e', .5, .5); hz = mat('chz', '#c8921c', .6); red = mat('dred', '#ff2412', .4, emit=7)
+    a = Acc(); c = mat('bkc', '#66757c', .45, stud=1); s = mat('bks', '#262c2e', .5, .5); hz = mat('chz', '#c8921c', .6); red = mat('dred', '#ff2412', .4, emit=7)
     for q in (-1, 1): a.box((x+q*6.5, y+4, 5.5), (7, 9, 11), c, .15); a.box((x+q*3.1, y-.6, 4), (.7, .6, 8), s, .06); a.box((x+q*9, y-4, 1.6), (3.4, 1.2, 3.2), c, .2)
     a.box((x, y+4, 10), (8, 9, 4), c, .15); a.box((x, y-.6, 8.2), (7, .6, .8), hz, .05); a.box((x, y-.7, 9.4), (1.6, .5, .6), red, .08); a.box((x, y+30, 4), (30, .5, 14), s, 0)
     return a.obj('bunker')

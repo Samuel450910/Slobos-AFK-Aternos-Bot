@@ -25,11 +25,19 @@ def _new(name):
     b = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED')
     return m, nt, b
 
+def studs():
+    """tile classico de pinos (1 pino por unidade), com luz e sombra ja desenhadas, como no Roblox"""
+    p = W+'/tex/pinos.png'
+    if not os.path.exists(p):
+        import skia; n = 128; y, x = np.mgrid[0:n, 0:n]/n-.5; r = np.hypot(x, y); lit = np.clip((-x-y)/np.maximum(r, 1e-6)/1.414, -1, 1)
+        v = np.full((n, n), .90); v = np.where(np.hypot(x-.045, y-.045) < .335, .74, v); v = np.where(r < .315, .97, v); e = np.exp(-((r-.295)/.022)**2); v = v+e*lit*.20
+        b = np.minimum(.5-np.abs(x), .5-np.abs(y)); v = np.where(b < .012, .80, v); g = (np.clip(v, 0, 1)*255).astype(np.uint8); skia.Image.fromarray(np.dstack([g, g, g, np.full_like(g, 255)]), skia.kRGBA_8888_ColorType).save(p, skia.kPNG)
+    return p
 def mat(name, col='#808080', rough=.5, metal=0, emit=0, ecol=None, grime=0, bump=0, scale=1.0,
-        spec=.5, gcol='#1b1a16', coat=0):
+        spec=.5, gcol='#1b1a16', coat=0, stud=0):
     """Plastico Roblox com variacao sutil; grime>0 suja (cidade abandonada)."""
     if name in _M: return _M[name]
-    m, nt, b = _new(name)
+    m, nt, b = _new(name); grime *= .38; bump = 0; rough = min(rough, .5)          # plastico liso, sem textura realista
     c = srgb(col); N, L = nt.nodes, nt.links
     b.inputs['Roughness'].default_value = rough
     b.inputs['Metallic'].default_value = metal
@@ -64,6 +72,13 @@ def mat(name, col='#808080', rough=.5, metal=0, emit=0, ecol=None, grime=0, bump
             bp = N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = bump
             bp.inputs['Distance'].default_value = .05
             L.new(n2.outputs[0], bp.inputs['Height']); L.new(bp.outputs[0], b.inputs['Normal'])
+    if stud:                                                          # pinos: multiplica a cor (projecao em caixa, coordenada do mundo)
+        g = N.new('ShaderNodeNewGeometry'); mp = N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (1/stud,)*3; L.new(g.outputs['Position'], mp.inputs[0])
+        t = N.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(studs(), check_existing=True); t.projection = 'BOX'; t.projection_blend = 0; t.extension = 'REPEAT'; L.new(mp.outputs[0], t.inputs[0])
+        q = N.new('ShaderNodeMix'); q.data_type = 'RGBA'; q.blend_type = 'MULTIPLY'; q.inputs[0].default_value = 1; I = [i for i in q.inputs if i.type == 'RGBA']; src = b.inputs['Base Color'].links[0].from_socket if b.inputs['Base Color'].links else None
+        if src: L.new(src, I[0])
+        else: I[0].default_value = (*c, 1)
+        L.new(t.outputs[0], I[1]); L.new([o for o in q.outputs if o.type == 'RGBA'][0], b.inputs['Base Color'])
     _M[name] = m
     return m
 

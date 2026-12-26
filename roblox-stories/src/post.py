@@ -3,16 +3,16 @@ import sys, os, glob, argparse, numpy as np, cv2, OpenEXR
 W = os.environ['RB_WORK']
 #            neblina(cor linear, inicio, densidade, max)   exposicao bloom  sat  sombras        luzes          vinheta contraste
 LOOK = dict(
- day  = dict(fog=((.42,.66,.90), 90, .0011, .42), ev=1.02, bloom=.10, sat=1.10, lo=(.000,.004,.012), hi=(1.03,1.0,.96), vig=.16, con=1.06),
- night= dict(fog=((.045,.085,.170), 6, .012, .7), ev=1.95, bloom=.34, sat=1.05, lo=(.002,.006,.018), hi=(1.03,1.0,.97), vig=.34, con=1.05),
- tun  = dict(fog=((.10,.17,.15), 3, .020, .6), ev=1.55, bloom=.36, sat=1.0, lo=(.002,.008,.010), hi=(1.0,1.02,.98), vig=.38, con=1.05),
- dead = dict(fog=((.215,.275,.245), 9, .0125, .90), ev=1.32, bloom=.30, sat=.86, lo=(.003,.009,.009), hi=(1.0,1.02,.97), vig=.36, con=1.10),
- deadair = dict(fog=((.215,.275,.245), 55, .0050, .80), ev=1.45, bloom=.30, sat=.9, lo=(.003,.009,.009), hi=(1.0,1.02,.97), vig=.36, con=1.14),
- deadtele = dict(fog=((.235,.295,.262), 12, .0085, .84), ev=1.35, bloom=.42, sat=.86, lo=(.003,.009,.009), hi=(1.0,1.02,.97), vig=.40, con=1.22),
- chase = dict(fog=((.235,.300,.265), 16, .0085, .88), ev=1.42, bloom=.34, sat=.92, lo=(.003,.008,.009), hi=(1.02,1.02,.96), vig=.38, con=1.14),
- gal  = dict(fog=((.115,.150,.128), 7, .014, .55), ev=1.42, bloom=.34, sat=.84, lo=(.002,.008,.006), hi=(.99,1.03,.97), vig=.40, con=1.10),
- corr = dict(fog=((.150,.040,.032), 9, .016, .72), ev=1.35, bloom=.36, sat=1.05, lo=(.008,.003,.006), hi=(1.03,.99,.98), vig=.40, con=1.08),
- mon  = dict(fog=((.030,.052,.075), 12, .010, .45), ev=1.35, bloom=.30, sat=1.02, lo=(.002,.005,.012), hi=(.98,1.0,1.04), vig=.36, con=1.08))
+ day  = dict(fog=((.40,.72,1.0), 130, .0010, .40), ev=1.06, bloom=.05, sat=1.24, lo=(.000,.002,.006), hi=(1.02,1.0,.98), vig=.05, con=1.10),
+ night= dict(fog=((.045,.085,.190), 8, .010, .6), ev=2.05, bloom=.24, sat=1.22, lo=(.002,.004,.014), hi=(1.03,1.0,.98), vig=.16, con=1.08),
+ tun  = dict(fog=((.07,.15,.20), 4, .016, .5), ev=1.7, bloom=.26, sat=1.2, lo=(.002,.006,.010), hi=(1.0,1.02,1.0), vig=.20, con=1.08),
+ dead = dict(fog=((.115,.215,.290), 16, .0068, .82), ev=1.55, bloom=.22, sat=1.20, lo=(.002,.004,.010), hi=(1.02,1.01,1.0), vig=.16, con=1.12),
+ deadair = dict(fog=((.115,.215,.290), 90, .0022, .70), ev=2.0, bloom=.20, sat=1.2, lo=(.002,.004,.010), hi=(1.02,1.01,1.0), vig=.16, con=1.14),
+ deadtele = dict(fog=((.130,.235,.315), 20, .0056, .80), ev=1.5, bloom=.34, sat=1.15, lo=(.002,.004,.010), hi=(1.0,1.02,1.0), vig=.20, con=1.18),
+ chase = dict(fog=((.120,.220,.300), 24, .0056, .82), ev=1.6, bloom=.24, sat=1.22, lo=(.002,.004,.010), hi=(1.02,1.02,.99), vig=.20, con=1.14),
+ gal  = dict(fog=((.085,.140,.190), 10, .009, .45), ev=1.65, bloom=.26, sat=1.15, lo=(.002,.006,.006), hi=(1.0,1.01,1.0), vig=.18, con=1.12),
+ corr = dict(fog=((.170,.035,.035), 12, .012, .60), ev=1.5, bloom=.28, sat=1.22, lo=(.006,.002,.006), hi=(1.03,.99,.99), vig=.20, con=1.10),
+ mon  = dict(fog=((.025,.060,.105), 14, .008, .38), ev=1.55, bloom=.26, sat=1.2, lo=(.002,.004,.012), hi=(.99,1.0,1.03), vig=.18, con=1.10))
 def load(p):
     with OpenEXR.File(p) as e: ch = {k: np.array(v.pixels) for q in e.parts for k, v in q.channels.items()}
     c = next(v for k, v in ch.items() if 'Combined' in k); z = next(v for k, v in ch.items() if 'Mist' in k)
@@ -35,5 +35,4 @@ def fx(c, z, look, seed=0, out=(1080, 1920), T=0):
     lum = (c @ np.array([.2126, .7152, .0722], np.float32))[..., None]; c = lum+(c-lum)*L['sat']; c = np.clip(c, 0, 1); p = .42; c = np.where(c < p, p*(np.maximum(c, 0)/p)**L['con'], 1-(1-p)*((1-c)/(1-p))**L['con'])
     if out: c = cv2.resize(c.astype(np.float32), out, interpolation=cv2.INTER_LANCZOS4); bl = cv2.GaussianBlur(c, (0, 0), 1.6); c = c+(c-bl)*.45; h, w = out[1], out[0]
     X, Y = np.meshgrid(np.linspace(-1, 1, w), np.linspace(-1, 1, h)); v = 1-L['vig']*np.clip((X*X*.7+Y*Y*.75)-.25, 0, 2); c = c*v[..., None]
-    gr = np.random.default_rng(seed).normal(size=(h//2, w//2)).astype(np.float32); gr = cv2.resize(gr, (w, h), interpolation=cv2.INTER_LINEAR); c = c+gr[..., None]*(.008 if look == 'day' else .011)
     return (np.clip(c, 0, 1)*255+.5).astype(np.uint8)

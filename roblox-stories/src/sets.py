@@ -47,17 +47,18 @@ def goo(a, x, y, r, m, seed=0, z=.03):
 def GOO(): return mat('goo', '#050506', .12, spec=.7, coat=.6)
 
 class Pal:
-    ALIVE = dict(grass='#5da541', road='#4c5058', walk='#c3c4c2', curb='#dadad6', line='#f2edd8', trim='#f4f3ee', roof='#c9552e', blue='#4f8fd0', tan='#e0b277', green='#74b65a', pink='#e58f93', yel='#efcf63',
-                 door='#2f6f63', wood='#7a4a2b', glass='#9ed0ee', leaf='#3f8f36', leaf2='#5aac3f', black='#1b1c20', fence='#f6f6f2', mail='#2f62b8', red='#d0342c', conc='#a9adb0', tire='#17171a', c1='#d8433a', c2='#3b7ddd', c3='#f0f0ee', c4='#f2b532', chrome='#b9bec4', brick='#a75b45', tow1='#8fb4cf', tow2='#d9cdb8', tow3='#b8c4c9')
+    ALIVE = dict(grass='#3fae3a', road='#5a5e68', walk='#cfd3d8', curb='#eceef0', line='#ffffff', trim='#ffffff', roof='#e8562a', blue='#3f9be8', tan='#f2a950', green='#58c063', pink='#f07f8e', yel='#ffd23f',
+                 door='#1f8f78', wood='#8f5a33', glass='#8fdcff', leaf='#2f9e35', leaf2='#4fc24a', black='#23252b', fence='#ffffff', mail='#2468d8', red='#e8302a', conc='#b4bac0', tire='#1a1a1e', c1='#e8362f', c2='#2f7df0', c3='#f8f8f8', c4='#ffbe1f', chrome='#c8ced4', brick='#b8553f', tow1='#7fc3ee', tow2='#f0dfba', tow3='#a9c8e0')
     def __init__(s, dead): s.d = dead
     def __call__(s, n, **k):
         c = s.ALIVE[n]
+        st = dict(grass=1, leaf=0).get(n, 0)
         if s.d:
-            q = np.array([int(c[i:i+2], 16) for i in (1, 3, 5)], float); g = q.mean(); q = (g+(q-g)*.34)*.60+np.array([4, 8, 6]); q[...] = np.clip(q, 0, 255)
-            if n == 'glass': q = np.array([14, 18, 18.])
-            if n in ('grass', 'leaf', 'leaf2'): q = np.array([66, 62, 42.])*(1 if n == 'grass' else .78)
-            return mat('d_'+n, '#%02x%02x%02x' % tuple(int(x) for x in q), .72 if n != 'glass' else .12, grime=.85 if n not in ('glass', 'black', 'tire') else 0, bump=.25 if n in ('road', 'walk', 'grass', 'conc') else 0, **k)
-        return mat('a_'+n, c, .16 if n == 'glass' else .55, grime=.12 if n in ('road', 'grass') else 0, gcol='#33402a' if n == 'grass' else '#2c2c30', bump=.15 if n in ('grass', 'road') else 0, **k)
+            q = np.array([int(c[i:i+2], 16) for i in (1, 3, 5)], float); g = q.mean(); q = np.clip((g+(q-g)*.58)*.62*np.array([.86, .98, 1.06])+np.array([4, 8, 12]), 0, 255)
+            if n == 'glass': q = np.array([18, 26, 34.])
+            if n in ('grass', 'leaf', 'leaf2'): q = np.array([72, 84, 52.])*(1 if n == 'grass' else .78)
+            return mat('d_'+n, '#%02x%02x%02x' % tuple(int(x) for x in q), .45 if n != 'glass' else .12, grime=.7 if n not in ('glass', 'black', 'tire') else 0, stud=st, **k)
+        return mat('a_'+n, c, .10 if n == 'glass' else .38, stud=st, **k)
 
 def window(a, P, c, w, h, nrm, rg, fancy=True):
     """nrm: 0=-Y 1=+X 2=+Y 3=-X"""
@@ -134,12 +135,12 @@ def lamp(P, lit=None):
     a = Acc(); K = P('black'); a.box((0, 0, .5), (.9, .9, 1.0), K, .08); a.box((0, 0, 5.5), (.34, .34, 10), K, .04); a.box((-1.4, 0, 10.4), (3.2, .34, .34), K, .04); a.box((-.6, 0, 9.7), (.22, .22, 1.7), K, .03, (0, .8, 0))
     a.box((-2.7, 0, 10.1), (.9, .7, .35), K, .05); a.box((-2.7, 0, 9.9), (.7, .55, .12), lit or mat('lampoff', '#d8d4c4', .4), .02); return a
 
-def ring_wall(P, R=240, cy=40, H=86, hole=None):
+def ring_wall(P, R=300, cy=60, H=86, hole=None):
     """a barreira: anel gigantesco de concreto e aco cercando a cidade"""
-    a = Acc(); n = 72; c = mat('wallc', '#7d858c', .8, grime=.55, gcol='#3a3f45', bump=.2, scale=.12) if not P.d else mat('wallcd', '#3b423f', .85, grime=.8, scale=.12); s = mat('walls'+str(P.d), '#3e444c' if not P.d else '#22282a', .6, .3); r = mat('beacon', '#ff2a18', .4, emit=9)
-    L = 2*R*math.sin(math.pi/n)+.6; hz = mat('hazard'+str(P.d), '#d9a21c' if not P.d else '#5c4a1e', .6)
+    a = Acc(); n = 72; c = mat('wallc', '#8d96a0', .45, stud=4) if not P.d else mat('wallcd', '#46545c', .5, stud=4); s = mat('walls'+str(P.d), '#4a5260' if not P.d else '#26303a', .4); r = mat('beacon', '#ff2a18', .4, emit=9)
+    L = (2*R*math.sin(math.pi/n)+.6)/2; hz = mat('hazard'+str(P.d), '#ffc41f' if not P.d else '#8a6a1e', .4)
     for i in range(n):
-        t = 2*math.pi*i/n; a.push((R*math.sin(t), cy+R*math.cos(t), 0), rz=-t)
+        t = 2*math.pi*i/n; a.push((R*math.sin(t), cy+R*math.cos(t), 0), rz=-t, sc=2)
         a.box((0, 0, H/2), (L, 6, H), c, 0); a.box((0, 0, H+1), (L, 9, 2.4), s, 0); a.box((-L/2, -3.4, H/2), (2.6, 2.6, H), s, .2)
         for z in (14, 34, 54, 74): a.box((0, -3.2, z), (L, 1.0, 1.4), s, 0)
         a.box((0, -3.25, 3.2), (L, .5, 1.0), hz, 0)
@@ -148,83 +149,84 @@ def ring_wall(P, R=240, cy=40, H=86, hole=None):
         a.pop()
     return a.obj('ring')
 
-def city(dead, far=True, detail=(-40, 130), extras=True, wall=True):
+HS, LS, CS, SP, RW, FX, HX = 1.95, 1.65, 1.45, 32., 10., 16.4, 28.5      # escala das casas, postes e carros; passo entre casas; meia rua; cerca; frente das casas
+def city(dead, far=True, detail=(-40, 152), extras=True, wall=True):
+    """casas com 5x a altura do personagem (porta com 8, ele com 5.9)"""
     P = Pal(dead); rg = np.random.default_rng(7); a = Acc()
-    a.box((0, 40, -.55), (520, 520, 1.0), P('grass'), 0); a.box((0, 45, -.02), (14, 330, .08), P('road'), 0)
-    for y in np.arange(-110, 200, 7): a.box((0, y, .035), (.45, 3.4, .02), P('line'), 0)
+    a.box((0, 60, -.55), (660, 660, 1.0), P('grass'), 0); a.box((0, 60, -.02), (2*RW, 400, .08), P('road'), 0)
+    for y in np.arange(-130, 250, 9): a.box((0, y, .035), (.6, 4.4, .02), P('line'), 0)
     for s in (-1, 1):
-        a.box((s*7.15, 45, .12), (.5, 330, .36), P('curb'), .05)
-        for y in np.arange(detail[0]-20, detail[1]+30, 4.2): a.box((s*9.7, y, .08), (4.5, 4.1, .34), P('walk'), .04, (rg.uniform(-.02, .02), rg.uniform(-.03, .03), 0) if dead else (0, 0, 0))
-    # casas instanciadas: mesma ordem nas duas cidades
-    H = [house(P, k, 3+k).obj('house%d' % k) for k in range(5)]
+        a.box((s*(RW+.2), 60, .16), (.6, 400, .44), P('curb'), .05)
+        for y in np.arange(detail[0]-24, detail[1]+40, 5.4): a.box((s*(RW+3.2), y, .10), (5.4, 5.25, .36), P('walk'), .05, (rg.uniform(-.02, .02), rg.uniform(-.03, .03), 0) if dead else (0, 0, 0))
+    H = [house(P, k, 3+k).obj('house%d' % k) for k in range(5)]          # casas instanciadas: mesma ordem nas duas cidades
     for h in H: h.location = (0, 0, -100); h.hide_render = True
     def inst(o, loc, rz=0, sc=1):
         n = bpy.data.objects.new(o.name+'i', o.data); bpy.context.scene.collection.objects.link(n); n.location = loc; n.rotation_euler = (0, 0, rz); n.scale = (sc,)*3; return n
-    order = [0, 1, 2, 3, 4, 1, 0, 4, 2, 3]; ys = np.arange(detail[0], detail[1], 18.5)
+    order = [0, 1, 3, 2, 4, 0, 3, 1, 2, 4]; ys = np.arange(detail[0], detail[1], SP); O = lambda s: 0 if s > 0 else 9
     for i, y in enumerate(ys):
-        inst(H[order[i % 10]], (18.5, y, 0), -math.pi/2); inst(H[order[(i+3) % 10]], (-18.5, y+4, 0), math.pi/2)
+        inst(H[order[i % 10]], (HX, y, 0), -math.pi/2, HS); inst(H[order[(i+3) % 10]], (-HX, y+O(-1), 0), math.pi/2, HS)
     tree = Acc(); tree.cyl((0, 0, 0), (0, 0, 5), .55, P('wood'), .4, 10); L1, L2 = P('leaf'), P('leaf2')
     if not dead:
-        for i in range(6): q = np.array([math.cos(i*1.05)*1.7, math.sin(i*1.05)*1.7, 6.2+(i % 3)*.9]); tree.blob(q, 2.0, L1 if i % 2 else L2, i, .10, 3)
-        tree.blob((0, 0, 8.6), 2.2, L2, 9, .1, 3)
+        for i in range(6): q = np.array([math.cos(i*1.05)*1.7, math.sin(i*1.05)*1.7, 6.2+(i % 3)*.9]); tree.blob(q, 2.0, L1 if i % 2 else L2, i, .06, 3)
+        tree.blob((0, 0, 8.6), 2.2, L2, 9, .06, 3)
     else:
         for i in range(9):
             t = i*2.4; e = np.array([math.cos(t)*2.6, math.sin(t)*2.6, 6.5+i*.45]); b = np.array([0, 0, 3.6+i*.16]); tree.cyl(b, e, .2, P('wood'), .06, 6); tree.cyl(b+(e-b)*.6, e+np.array([math.sin(t)*1.2, math.cos(t), .9]), .09, P('wood'), .02, 5)
     T = tree.obj('tree'); T.hide_render = True
-    for i, y in enumerate(np.arange(detail[0]+9, detail[1], 18.5)):
-        for s in (-1, 1): inst(T, (s*(21+rg.uniform(0, 3)), y+rg.uniform(-1, 1), 0), rg.uniform(0, 6), rg.uniform(.85, 1.15))
+    for i, y in enumerate(ys):
+        for s in (-1, 1): inst(T, (s*(25+rg.uniform(0, 3)), y+O(s)+SP/2+rg.uniform(-1, 1), 0), rg.uniform(0, 6), rg.uniform(1.5, 1.9))
     F = P('fence')
     for s in (-1, 1):
-        for i, y in enumerate(np.arange(detail[0]-9, detail[1], .82)):
-            yy = (y-detail[0]) % 18.5; gate = abs(yy-(0 if s > 0 else 4)) < 1.7 or abs(yy-18.5-(0 if s > 0 else 4)) < 1.7
+        for i, y in enumerate(np.arange(detail[0]-14, detail[1], 1.15)):
+            yy = (y-detail[0]-O(s)) % SP; gate = min(yy, SP-yy) < 2.6
             if gate or (dead and rg.random() < .16): continue
-            r = (0, 0, 0) if not dead else (rg.uniform(-.12, .12), rg.uniform(-.22, .22), 0); a.box((s*12.9, y, 1.15), (.14, .46, 2.0), F, .0, r); a.gable((s*12.9, y, 2.15), (.14, .46, .3), F, 0, 'x')
+            r = (0, 0, 0) if not dead else (rg.uniform(-.12, .12), rg.uniform(-.22, .22), 0); a.box((s*FX, y, 1.5), (.2, .66, 2.7), F, .0, r); a.gable((s*FX, y, 2.85), (.2, .66, .42), F, 0, 'x')
         for i, y0 in enumerate(ys):
-            c = y0+(0 if s > 0 else 4)
-            for z in (.7, 1.6): a.box((s*13.02, c+9.25, z), (.10, 15.2, .16), F, 0)
-            for q in range(4):
-                if not dead: a.blob((s*rg.uniform(14.2, 15), c+4.2+q*2.6, .9), rg.uniform(1.0, 1.4), L1 if q % 2 else L2, q+i, .07, 3)
-                elif q % 2: a.blob((s*14.6, c+4.2+q*2.6, .5), .9, L1, q+i, .3, 2)
-            a.push((s*11.6, c-2.6, 0), rz=s*math.pi/2); a.box((0, 0, 1.5), (.3, .3, 3), P('wood'), .02); a.box((0, 0, 3.3), (1.1, 1.7, 1.0), P('mail'), .18); a.box((.6, -.3, 3.7), (.08, .4, .5), P('red'), .02); a.pop()
-            a.box((s*15.3, c, .04), (5.5, 2.2, .1), P('walk'), 0)
+            c = y0+O(s)
+            for z in (.9, 2.1): a.box((s*(FX+.16), c+SP/2, z), (.14, SP-5.2, .22), F, 0)
+            for q in range(5):
+                if not dead: a.blob((s*rg.uniform(18, 18.8), c+7+q*4.4, 1.2), rg.uniform(1.4, 1.9), L1 if q % 2 else L2, q+i, .05, 3)
+                elif q % 2: a.blob((s*18.4, c+7+q*4.4, .7), 1.2, L1, q+i, .3, 2)
+            a.push((s*(FX-1.9), c-3.6, 0), rz=s*math.pi/2, sc=1.25); a.box((0, 0, 1.5), (.3, .3, 3), P('wood'), .02); a.box((0, 0, 3.3), (1.1, 1.7, 1.0), P('mail'), .18); a.box((.6, -.3, 3.7), (.08, .4, .5), P('red'), .02); a.pop()
+            a.box((s*(FX+2.2), c, .05), (6.5, 3.6, .12), P('walk'), 0)
     LP = lamp(P).obj('lamp'); LP.hide_render = True; lamps = []
-    for i, y in enumerate(np.arange(detail[0]+4, detail[1], 24)):
-        for s in (-1, 1): lamps.append(inst(LP, (s*8.1, y+(0 if s > 0 else 12), 0), 0 if s > 0 else math.pi)); lamps[-1].rotation_euler.y = rg.uniform(-.06, .06) if dead else 0
+    for i, y in enumerate(np.arange(detail[0]+4, detail[1], 36)):
+        for s in (-1, 1): lamps.append(inst(LP, (s*(RW+1.2), y+(0 if s > 0 else 18), 0), 0 if s > 0 else math.pi, LS)); lamps[-1].rotation_euler.y = rg.uniform(-.06, .06) if dead else 0
     cars = [car(P, c, v) for c, v in (('c1', 0), ('c2', 0), ('c3', 1), ('c4', 0))]; CO = [c.obj('car%d' % i) for i, c in enumerate(cars)]
     for c in CO: c.hide_render = True
-    spots = [(4.9, 16, 0, 1), (-4.9, 30, math.pi, 0), (4.9, 52, 0, 2), (-4.9, 66, math.pi, 3), (4.9, 88, 0, 0), (-4.9, 104, math.pi, 1)]
+    spots = [(6.2, 21, 0, 1), (-6.2, 38, math.pi, 0), (6.2, 66, 0, 2), (-6.2, 88, math.pi, 3), (6.2, 116, 0, 0), (-6.2, 140, math.pi, 1)]
     for i, (x, y, r, k) in enumerate(spots):
-        n = inst(CO[k], (x, y, 0), r+(rg.uniform(-.5, .5) if dead else 0))
-        if dead: n.location.x *= rg.uniform(.6, 1); n.rotation_euler.x = rg.uniform(-.05, .05); n.rotation_euler.y = rg.uniform(-.06, .06); n.location.z = -.18
+        n = inst(CO[k], (x, y, 0), r+(rg.uniform(-.5, .5) if dead else 0), CS)
+        if dead: n.location.x *= rg.uniform(.6, 1); n.rotation_euler.x = rg.uniform(-.05, .05); n.rotation_euler.y = rg.uniform(-.06, .06); n.location.z = -.25
     if dead and extras:
         D = [P('conc'), P('wood'), P('roof'), P('trim')]
-        for _ in range(520):
-            x, y = rg.uniform(-12, 12), rg.uniform(detail[0], detail[1]); q = rg.uniform(.10, .55); a.box((x, y, q*.25), (q*rg.uniform(.6, 2.4), q, q*.5), D[rg.integers(4)], .02, (rg.uniform(-.4, .4), rg.uniform(-.4, .4), rg.uniform(0, 3)))
+        for _ in range(420):
+            x, y = rg.uniform(-15, 15), rg.uniform(detail[0], detail[1]); q = rg.uniform(.15, .75); a.box((x, y, q*.25), (q*rg.uniform(.6, 2.4), q, q*.5), D[rg.integers(4)], .02, (rg.uniform(-.4, .4), rg.uniform(-.4, .4), rg.uniform(0, 3)))
         for _ in range(26):                                             # rachaduras no asfalto
-            x, y = rg.uniform(-6, 6), rg.uniform(detail[0], 90); t = rg.uniform(0, 3); k = mat('crack', '#080a09', .9)
-            for q in range(7): x2, y2 = x+math.cos(t)*1.3, y+math.sin(t)*1.3; a.box(((x+x2)/2, (y+y2)/2, .03), (1.45, rg.uniform(.06, .16), .02), k, 0, (0, 0, t)); x, y = x2, y2; t += rg.uniform(-.8, .8)
+            x, y = rg.uniform(-8, 8), rg.uniform(detail[0], 100); t = rg.uniform(0, 3); k = mat('crack', '#0a1014', .9)
+            for q in range(7): x2, y2 = x+math.cos(t)*1.7, y+math.sin(t)*1.7; a.box(((x+x2)/2, (y+y2)/2, .03), (1.85, rg.uniform(.08, .2), .02), k, 0, (0, 0, t)); x, y = x2, y2; t += rg.uniform(-.8, .8)
         for i in range(9): goo(a, rg.uniform(-10, 10), 6+i*9+rg.uniform(-3, 3), rg.uniform(.5, 1.4), GOO(), i, .05)
-        for y in (24, 61): a.box((rg.uniform(-3, 3), y, .5), (.4, 15, .4), P('black'), .04, (0, 0, rg.uniform(.6, 1.2)))    # poste caido
-        for s in (-1, 1): 
-            for y in range(int(detail[0]), int(detail[1]), 26): a.cyl((s*8.6, y, 11), (s*8.6+rg.uniform(-1, 1), y+13, 8.6), .05, P('black'), n=5); a.cyl((s*8.6, y+26, 11), (s*8.6, y+13, 8.6), .05, P('black'), n=5)
+        for y in (30, 76): a.box((rg.uniform(-3, 3), y, .5), (.6, 22, .6), P('black'), .04, (0, 0, rg.uniform(.6, 1.2)))    # poste caido
+        for s in (-1, 1):
+            for y in range(int(detail[0]), int(detail[1]), 36): a.cyl((s*12, y, 18), (s*12+rg.uniform(-1, 1), y+18, 14.5), .07, P('black'), n=5); a.cyl((s*12, y+36, 18), (s*12, y+18, 14.5), .07, P('black'), n=5)
     a.obj('street')
     if far:
         k = 0
-        for gx in (-190, -150, -110, -70, 70, 110, 150, 190):
-            for gy in np.arange(-130, 175, 21):
-                if (gx**2+(gy-40)**2) > 215**2: continue
-                inst(H[k % 5], (gx, gy, 0), (0, math.pi/2, math.pi, -math.pi/2)[k % 4], 1.15); k += 1
-                if k % 2: inst(T, (gx+11, gy+8, 0), k, 1.5)
-        for gx in (-130, -90, 90, 130, -46, 46): a2 = Acc(); a2.box((gx, 40, -.01), (9, 330, .08), P('road'), 0); a2.obj('r%d' % gx)
+        for gx in (-206, -158, -98, 98, 158, 206):
+            for gy in np.arange(-150, 235, 37):
+                if (gx**2+(gy-60)**2) > 268**2: continue
+                inst(H[k % 5], (gx, gy, 0), (0, math.pi/2, math.pi, -math.pi/2)[k % 4], HS); k += 1
+                if k % 2: inst(T, (gx+20, gy+14, 0), k, 1.9)
+        a2 = Acc(); [a2.box((gx, 60, -.01), (12, 400, .08), P('road'), 0) for gx in (-182, -130, 130, 182, -66, 66)]; a2.obj('ruas')
         tw = [tower(P, i, *s, i).obj('tw%d' % i) for i, s in enumerate([(16, 14, 48), (13, 13, 62), (18, 13, 38)])]
         for o in tw: o.hide_render = True
-        for i, (x, y) in enumerate([(-34, 150), (-14, 172), (16, 160), (38, 148), (62, 168), (-60, 164), (0, 196), (-38, 190), (36, 190), (84, 150), (-88, 150)]): inst(tw[i % 3], (x, y, 0), (i % 2)*math.pi/2, .9+.12*(i % 3))
+        for i, (x, y) in enumerate([(-58, 205), (-24, 238), (28, 216), (66, 202), (104, 232), (-100, 226), (0, 278), (-62, 266), (60, 268), (142, 206), (-146, 206)]): inst(tw[i % 3], (x, y, 0), (i % 2)*math.pi/2, 1.8+.2*(i % 3))
     if wall: ring_wall(P)
     return P, lamps, inst
 
 def barrier_seg(y=0, w=60, h=60, hole=(3.0, 4.3), dead=False, face=-1):
     """trecho da barreira visto de perto, com o buraco escondido"""
-    a = Acc(); c = mat('segc%d' % dead, '#6d757b' if not dead else '#4a524e', .85, grime=.7, gcol='#23282b', bump=.35, scale=.4); s = mat('segs%d' % dead, '#363c43' if not dead else '#262d2c', .55, .4, grime=.4); hw, hh = hole[0]/2, hole[1]
+    a = Acc(); c = mat('segc%d' % dead, '#8d96a0' if not dead else '#4e5c64', .45, stud=1); s = mat('segs%d' % dead, '#4a5260' if not dead else '#2a343e', .4); hw, hh = hole[0]/2, hole[1]
     a.box((-(w/2+hw)/2, y, h/2), (w/2-hw, 4, h), c, 0); a.box(((w/2+hw)/2, y, h/2), (w/2-hw, 4, h), c, 0); a.box((0, y, hh+(h-hh)/2), (hole[0], 4, h-hh), c, 0)
     f = y+face*2.05; rg = np.random.default_rng(2)
     for x in np.arange(-w/2, w/2+1, 7.5):

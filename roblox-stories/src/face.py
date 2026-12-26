@@ -11,7 +11,7 @@ EXP = {
  'worry':   dict(sk=0, mc=-.32, mw=.25, ch=0, by=-.03, ba=.2, eo=.105, pr=.030, wide=.45, wob=.25),
  'fear':    dict(sk=0, mc=-.45, mw=.30, ch=0, by=-.065, ba=.34, eo=.17, pr=.023, wide=1., mo=.075, wob=.8, teeth=.6, sweat=.7),
  'scream':  dict(sk=0, mc=-.35, mw=.31, ch=0, by=-.085, ba=.36, eo=.20, pr=.018, wide=1., mo=.24, wob=.35, teeth=1., sweat=1.),
- 'relief':  dict(sk=0, mc=.12, mw=.24, ch=0, by=-.01, ba=.14, eo=.055, wide=.1, mo=.05, sweat=.8),
+ 'relief':  dict(sk=0, mc=.12, mw=.24, ch=0, by=-.01, ba=.14, eo=.055, wide=.1, mo=0., sweat=.8),
  'shock':   dict(sk=0, mc=-.1, mw=.13, ch=0, by=-.09, ba=.18, eo=.21, pr=.016, wide=1., mo=.13, wob=0, sweat=.6),
 }
 def exp(name): d = dict(BASE); d.update(EXP[name]); return d

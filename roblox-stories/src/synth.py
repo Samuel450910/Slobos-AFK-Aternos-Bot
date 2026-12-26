@@ -142,3 +142,14 @@ def _pk(f, k):
 for _n, _k in dict(whoosh=.6, step=.75, claw=.75, growl=.7, rattle=.7, screech=.8, breath=.55, drip=.6, crack=.75, zap=.55, slam=.95, servo=.5, scrape=.6, beep=.55, bird=.4).items(): globals()[_n] = _pk(globals()[_n], _k)
 _wind = wind
 def wind(d, v=1, seed=0, f=(180, 620)): x = _wind(d, 1, seed, f); return x/np.sqrt((x**2).mean())*.13*v
+
+# ---------- bateria e baixo (versao 2: trilha com batida) ----------
+def kick(v=1, f=48, d=.32): n = N(d); t = np.arange(n)/SR; x = sine(f*(1+4.2*np.exp(-t/.018)), n)*np.exp(-t/(d*.42)); x += filt(noise(n, 3), 1800, 7000)*np.exp(-t/.004)*.7; return st(np.tanh(fade(x, .0005, .04)*2.0)*v*.8)
+def clap(v=1, seed=0):
+    n = N(.26); t = np.arange(n)/SR; e = sum(np.exp(-np.maximum(0, t-o)/.007)*(t >= o)*.6 for o in (0, .011, .023))+np.exp(-np.maximum(0, t-.03)/.065)*(t >= .03); x = np.stack([filt(noise(n, seed+k), 900, 7500) for k in (0, 50)], 1)*e[:, None]; return fade(np.tanh(x*1.8), .0005, .05)*v*.55
+def hat(v=1, op=0, seed=0): n = N(.22 if op else .06); t = np.arange(n)/SR; return st(fade(filt(noise(n, seed), 7000, 15000)*np.exp(-t/(.07 if op else .014)), .0005, .01)*v*.8, .25*(-1)**seed)
+def sub808(m, d, v=1, dist=1.6, gl=0): n = N(d); t = np.arange(n)/SR; x = sine(mid(m+gl*np.exp(-t/.04)), n)*np.minimum(1, t/.003)*np.exp(-t/(d*.8)); return st(fade(np.tanh(x*dist*1.6)*.75, .001, .03)*v)
+def sino(m, v=1, d=.30, seed=0):
+    """sino metalico curto (tipo cowbell afinado) para a melodia da fuga"""
+    n = N(d); t = np.arange(n)/SR; f = mid(m); x = (np.sign(sine(f, n))*.5+np.sign(sine(f*1.482, n))*.38); x = filt(x, max(200, f*.8), 5200)*(np.exp(-t/.05)*.7+np.exp(-t/(d*.45))*.5); return st(fade(np.tanh(x*1.4), .001, .03)*v*.5, .2*np.sin(seed*1.7))
+def pluck(m, v=1, d=.28, seed=0, cut=2600): n = N(d); t = np.arange(n)/SR; f = mid(m); x = saw(f*1.003, n)*.5+saw(f*.997, n, .3)*.5; x = filt(x, hi=cut)*.7+filt(x, hi=700)*.5; return st(fade(x*np.exp(-t/(d*.35))*np.minimum(1, t/.003), .001, .03)*v*.6, .4*np.sin(seed*2.1))
