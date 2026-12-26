@@ -40,14 +40,14 @@ def groups():
     ws = json.load(open(W+'/vo/words.json')); G = []; cur = []
     for i, w in enumerate(ws):
         cur.append(w); tx = ' '.join(x[2] for x in cur); nx = ws[i+1] if i+1 < len(ws) else None
-        if nx is None or nx[3] != w[3] or nx[0]-w[1] > .30 or w[2][-1] in ',.!?' or len(tx)+1+len(nx[2]) > 19 or len(cur) >= 4: G.append(cur); cur = []
+        if nx is None or nx[3] != w[3] or nx[0]-w[1] > .30 or w[2][-1] in ',.!?' or len(tx)+1+len(nx[2]) > 21 or len(cur) >= 4: G.append(cur); cur = []
     LIG = {'o', 'a', 'do', 'da', 'de', 'em', 'um', 'uma', 'que', 'ao', 'para'}              # nao termina legenda em palavra de ligacao
     for x, y in zip(G, G[1:]):
         while len(x) > 1 and x[-1][2].lower() in LIG and y[0][3] == x[-1][3] and len(' '.join(w[2] for w in x[-1:]+y)) <= 27: y.insert(0, x.pop())
     # palavra curta sozinha no fim da frase volta para o grupo anterior
     out = []
     for g in G:
-        if out and len(g) == 1 and len(g[0][2]) <= 10 and out[-1][-1][3] == g[0][3] and len(' '.join(x[2] for x in out[-1]+g)) <= 29 and out[-1][-1][2][-1] not in ',.!?': out[-1] += g
+        if out and len(g) == 1 and len(g[0][2]) <= 10 and out[-1][-1][3] == g[0][3] and len(' '.join(x[2] for x in out[-1]+g)) <= 27 and out[-1][-1][2][-1] not in ',.!?': out[-1] += g
         else: out.append(g)
     return out
 GR = groups(); HOT = {'PERIGOSO', 'PASSAGEM', 'NINGUÉM', 'MARCAS', 'BAIXO', 'CORRER', 'TETO', 'CIMA', 'BARREIRA', 'ELE', 'CABEÇA', 'IGUAL'}
@@ -74,8 +74,10 @@ def caption(im, T):
                 elif pas == 1: c.drawTextBlob(b, 0, 0, skia.Paint(AntiAlias=True, Color=skia.Color(8, 8, 10), Style=skia.Paint.kStrokeAndFill_Style, StrokeWidth=19, StrokeJoin=skia.Paint.kRound_Join))
                 else: col = ((255, 64, 48) if hot else (255, 224, 38)) if act else ((255, 96, 80) if hot and on else (255, 255, 255)); c.drawTextBlob(b, 0, 0, skia.Paint(AntiAlias=True, Color=skia.Color(*col)))
                 c.restore(); x += wd+sp
-    a = sf.makeImageSnapshot().toarray(colorType=skia.kRGBA_8888_ColorType).astype(np.float32); y0 = (400 if 36.1 < g[0][0] < 37.9 else 900 if 49.35 <= T < 50.55 else 1385)-cy     # na revelacao do teto a legenda sobe para nao cobrir o rosto dele
-    al = a[..., 3:]/255*min(1, age/.05+.3); r = im[y0:y0+420].astype(np.float32); im = im.copy(); im[y0:y0+420] = np.clip(r*(1-al)+a[..., :3]*al, 0, 255).astype(np.uint8); return im
+    a = sf.makeImageSnapshot().toarray(colorType=skia.kRGBA_8888_ColorType).astype(np.float32); y0 = (400 if 36.1 < g[0][0] < 37.9 else 900 if 49.3 <= T < 50.55 else 1385)-cy     # na revelacao do teto a legenda sobe para nao cobrir o rosto dele
+    al = a[..., 3:]/255*min(1, age/.05+.3); r = im[y0:y0+420].astype(np.float32); im = im.copy();
+    if 67.6 < T < 69.6: r *= 1-.80*np.clip(cv2.GaussianBlur(cv2.dilate(a[..., 3], np.ones((61, 91), np.uint8)), (0, 0), 22)/255, 0, 1)[..., None]     # o texto do monitor passa por tras da legenda
+    im[y0:y0+420] = np.clip(r*(1-al)+a[..., :3]*al, 0, 255).astype(np.uint8); return im
 def title(g):
     """preto + PARTE 2? ; dois olhos acendem, piscam e somem"""
     T = (g-F_END)/24; im = np.zeros((OH, OW, 3), np.uint8); sf = skia.Surface(OW, OH); c = sf.getCanvas(); c.clear(skia.Color(0, 0, 0)); rg = np.random.default_rng(g)
