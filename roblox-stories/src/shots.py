@@ -152,7 +152,7 @@ def _(C):
 def _(C): aerial(C, True)
 @shot('s11', 25.6, 28.1, 'dead')
 def _(C):
-    P, L, inst = S.city(True); deadlight(1.2, 175, .8); d = C.dec(E((0, 'worry'), (1.2, 'curious'), (2.3, 'worry')), True); fl = follow('fl', 190, '#d8f0e6', 3, (-3.4, -4.4, 6)); rm = follow('rm', 260, '#ffe2a8', 2, (3.4, 5, 8)); flickerlamps(C, L, (0, 14, 0), 3)
+    P, L, inst = S.city(True); deadlight(1.2, 175, .8); d = C.dec(E((0, 'worry'), (1.2, 'serious'), (2.3, 'worry')), True); fl = follow('fl', 190, '#d8f0e6', 3, (-3.4, -4.4, 6)); rm = follow('rm', 260, '#ffe2a8', 2, (3.4, 5, 8)); flickerlamps(C, L, (0, 14, 0), 3)
     for f in C.all():
         t = C.t(f); y = 10-3.5*t; P_, dz = gait(t*.98, 0, .85); d.pose(f, (.6, y, 0), 0, add(P_, dict(neck=(-4, 0, 44*math.sin(t*2.0+.5)), shL=(10, 2), elL=(26,))), dz); put(fl, f, (.6, y, 0)); put(rm, f, (.6, y, 0)); C.cam.set(f, (-1.6+t*.5, y-8.8+t*.45, 2.5), (.75, y, 4.2), 29, roll=-.02, shake=.10, t=t)
 def silhouette(C, there):
