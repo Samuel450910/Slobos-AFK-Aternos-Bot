@@ -74,7 +74,8 @@ def caption(im, T):
                 elif pas == 1: c.drawTextBlob(b, 0, 0, skia.Paint(AntiAlias=True, Color=skia.Color(8, 8, 10), Style=skia.Paint.kStrokeAndFill_Style, StrokeWidth=19, StrokeJoin=skia.Paint.kRound_Join))
                 else: col = ((255, 64, 48) if hot else (255, 224, 38)) if act else ((255, 96, 80) if hot and on else (255, 255, 255)); c.drawTextBlob(b, 0, 0, skia.Paint(AntiAlias=True, Color=skia.Color(*col)))
                 c.restore(); x += wd+sp
-    a = sf.makeImageSnapshot().toarray(colorType=skia.kRGBA_8888_ColorType).astype(np.float32); y0 = 1385-cy; al = a[..., 3:]/255*min(1, age/.05+.3); r = im[y0:y0+420].astype(np.float32); im = im.copy(); im[y0:y0+420] = np.clip(r*(1-al)+a[..., :3]*al, 0, 255).astype(np.uint8); return im
+    a = sf.makeImageSnapshot().toarray(colorType=skia.kRGBA_8888_ColorType).astype(np.float32); y0 = (400 if 36.1 < g[0][0] < 37.9 else 1385)-cy     # na revelacao do teto a legenda sobe para nao cobrir o rosto dele
+    al = a[..., 3:]/255*min(1, age/.05+.3); r = im[y0:y0+420].astype(np.float32); im = im.copy(); im[y0:y0+420] = np.clip(r*(1-al)+a[..., :3]*al, 0, 255).astype(np.uint8); return im
 def title(g):
     """preto + PARTE 2? ; dois olhos acendem, piscam e somem"""
     T = (g-F_END)/24; im = np.zeros((OH, OW, 3), np.uint8); sf = skia.Surface(OW, OH); c = sf.getCanvas(); c.clear(skia.Color(0, 0, 0)); rg = np.random.default_rng(g)
