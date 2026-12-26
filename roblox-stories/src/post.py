@@ -23,6 +23,7 @@ def fx(c, z, look, seed=0, out=(1080, 1920), T=0):
     nz = cv2.resize(r.random((7, 5)).astype(np.float32), (w*2, h), interpolation=cv2.INTER_CUBIC); o = int((T*.05 % 1)*w); nz = nz[:, o:o+w]
     zs = cv2.erode(z, np.ones((3, 3), np.uint8)); z = np.where(z > 395, zs, z)          # borda contra o ceu usa a profundidade do objeto (sem contorno claro)
     f = 1-np.exp(-np.maximum(0, z-st)*dn*(.75+.5*nz)); sky = z > 395; f = np.where(sky, np.minimum(f, mx*(.92 if look != 'day' else .10)), np.minimum(f, mx)); f = f*(.86+.14*yy if look != 'day' else 1)
+    f = cv2.GaussianBlur(f.astype(np.float32), (0, 0), 1.0)                            # suaviza o serrilhado da mascara de neblina
     c = c*(1-f[..., None])+np.array(col, np.float32)*f[..., None]
     c = np.clip(c*L['ev'], 0, 40)
     b = np.maximum(0, c-.85); b = np.minimum(b, 8); g = np.zeros_like(c); 
