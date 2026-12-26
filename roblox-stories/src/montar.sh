@@ -1,7 +1,10 @@
 #!/bin/bash
 # planos renderizados -> tratamento em paralelo -> MP4 final 1080x1920
 set -e; cd "$(dirname "$0")"; OUT="${1:-$RB_WORK/video_final.mp4}"
-(seq -f 's%02g' 1 35; echo fim) | xargs -P 4 -n 1 python3 finish.py 2>&1 | grep -E "^FIN|Error" || true
+# so refaz o plano cujo tratamento ficou mais velho que os quadros, as legendas ou o codigo
+velho() { m="$RB_WORK/fin/$1.mkv"; for x in finish.py post.py tempo.py "$RB_WORK/vo/words.json" "$RB_WORK/exr/$1"; do [ -e "$x" ] && [ ! "$m" -nt "$x" ] && { echo $1; return; }; done; true; }
+for n in ${PLANOS:-$(seq -f 's%02g' 1 35) fim}; do velho $n; done | xargs -r -P ${J:-4} -n 1 python3 finish.py 2>&1 | grep -E "^FIN|Error" || true
+[ -n "$PLANOS" ] && exit 0
 (seq -f 's%02g' 1 35; echo fim) | sed "s|.*|file '$RB_WORK/fin/&.mkv'|" > "$RB_WORK/fin/lista.txt"
 # volume: -14 LUFS (padrao do YouTube), em duas passadas
 M=$(ffmpeg -hide_banner -nostats -i "$RB_WORK/vo/mix_raw.wav" -af loudnorm=I=-14:TP=-1.2:LRA=11:print_format=json -f null - 2>&1 | sed -n '/^{/,/^}/p')
