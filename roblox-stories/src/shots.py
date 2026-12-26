@@ -271,7 +271,7 @@ def _(C):
 @shot('s24', 49.35, 50.55, 'chase', mb=True)
 def _(C):
     """salto de um predio ao outro por cima dele"""
-    P, L = downtown(); deadlight(1.6, 20, 1.0); inv = IV.Invertido(W+'/inv.npz'); d = C.dec(lambda t: dict(FC.exp('scream'), mo=.2), False); fl = follow('fl', 170, '#dff5ea', 3, (-2, 6, 4)); flickerlamps(C, L, (0, 72, 0), 2); ii = light('AREA', 'ii', (0, 74, 5), 1500, '#dff5ea', 5, target=(0, 70, 16))
+    P, L = downtown(); deadlight(1.6, 20, 1.0); inv = IV.Invertido(W+'/inv.npz'); d = C.dec(lambda t: dict(FC.exp('scream'), mo=.2), False); fl = follow('fl', 170, '#dff5ea', 3, (-2, 6, 4)); flickerlamps(C, L, (0, 72, 0), 2); ii = light('AREA', 'ii', (0, 72, 10.5), 1500, '#dff5ea', 5, target=(0, 72, 20))
     for f in C.all():
         t = C.t(f); y = 58+RUNV*t; P_, dz = gait(t*RUNV/STRIDE_RUN, 1); d.pose(f, (.4, y, 0), PI, add(P_, dict(neck=(-20, 0, 0))), dz); put(fl, f, (.4, y, 0)); u = min(1, max(0, (t-.12)/.85)); x = lerp(10.6, -10.6, u); z = 14.5+7.5*math.sin(PI*u)-2.5*u; yy = 63+13*u; R = u*PI
         nrm = Vector((-math.cos(R), 0, -math.sin(R)*.8)); M = IV.frame((x, yy, z), -nrm, (-.45*math.sin(R), .75, .25*math.cos(R))); q = {}; po = {}; X = Vector((x, yy, z)); sp = math.sin(PI*u)
@@ -293,11 +293,11 @@ def corr(C, T0off=0):
 CEIL = lambda s: ((.5*math.sin(s*.12), s, 9.0), (0, 1, 0), (0, 0, -1))
 @shot('s26', 51.7, 53.25, 'corr', mb=True)
 def _(C):
-    K = corr(C); inv = IV.Invertido(W+'/inv.npz'); d = C.dec(lambda t: dict(FC.exp('scream'), mo=.17+.08*math.sin(t*24)), False); fl = follow('fl', 240, '#ffd8cc', 2.5, (1.6, 6, 5.4)); V = 17; ir = follow('ir', 300, '#ff6a50', 3, (0, 6, -4))
+    K = corr(C); inv = IV.Invertido(W+'/inv.npz'); d = C.dec(lambda t: dict(FC.exp('scream'), mo=.17+.08*math.sin(t*24)), False); fl = follow('fl', 240, '#ffd8cc', 2.5, (1.6, 6, 5.4)); V = 17; ir = follow('ir', 420, '#ff6a50', 2.5, (2.2, 2.2, -5))
     for f in C.all():
-        t = C.t(f); y = 20+V*t; P_, dz = gait(t*V/STRIDE_RUN, 1); d.pose(f, (0, y, 0), PI, P_, dz); put(fl, f, (0, y, 0)); s = y-8.5+1.6*t; IV.crawl(inv, f, s, CEIL, head=(-20, 0, 12*nz(t*11, 5)), jaw=36, stride=6.4, lift=1.4, height=1.4, wide=.8); put(ir, f, (0, s, 9), (0, s, 9))
+        t = C.t(f); y = 20+V*t; P_, dz = gait(t*V/STRIDE_RUN, 1); d.pose(f, (-.95, y, 0), PI, P_, dz); put(fl, f, (-.95, y, 0)); s = y-6.8+1.0*t; IV.crawl(inv, f, s, CEIL, head=(-12, 0, 0, 14*nz(t*11, 5)), jaw=36, stride=6.4, lift=1.4, height=1.4, wide=.8); put(ir, f, (0, s, 9), (0, s, 9))
         for D in K['doors']: set_ = smooth(y-D[0], 1.0, 5.2)*.62; S2.set_door(D, f, set_)
-        C.cam.set(f, (.5, y+9.2-t*.5, 2.7), (0, y-4, 5.4), 23, roll=.05*math.sin(t*5), shake=.40, t=t*1.8)
+        C.cam.set(f, (1.5, y+9.2-t*.5, 3.3), (.15, y-4, 5.5), 23, roll=.05*math.sin(t*5), shake=.40, t=t*1.8)
 @shot('s27', 53.25, 54.15, 'corr', mb=True)
 def _(C):
     """por cima do monstro: ele encurtando a distancia"""
