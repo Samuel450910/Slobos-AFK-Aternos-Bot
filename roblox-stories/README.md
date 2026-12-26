@@ -40,4 +40,4 @@ Prévia rápida de um plano: `python3 render.py s17 --res 270 --spp 8 --at .1,.5
 
 ## Voz
 
-Narração sintética do modelo aberto Qwen3-TTS (VoiceDesign), rodado localmente (`voz/gerar_narrador.py`). `voz/narrador.flac` é a gravação usada e `voz/narrador.json` traz o tempo de cada palavra. Para trocar por outra voz, substitua os dois arquivos e rode `vo_build.py` e `audio.py`: cada frase é encaixada sozinha no espaço dela (`FR`).
+Narrador sintético, gerado localmente com `voz/gerar_narrador.py`: o Piper pt_BR-faber (dados CC0) dá o sotaque brasileiro de referência e o Qwen3-TTS lê o roteiro com essa voz. `voz/narrador.flac` é a gravação usada (as nove falas em sequência) e `voz/narrador.json` traz o tempo de cada palavra (`voz/transcrever.py`). Para trocar por outra voz, substitua os dois arquivos e rode `vo_build.py` e `audio.py`: cada frase é encaixada sozinha no espaço dela (`FR`).

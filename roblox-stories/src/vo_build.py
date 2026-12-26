@@ -2,13 +2,13 @@
 import os, json, re, subprocess, sys, numpy as np, soundfile as sf, tempo as TP
 W = os.environ['RB_WORK']; SRC = W+'/vo/narrador'; SR = 48000; TOTAL = TP.F_TOT/24; S0 = lambda n: TP.TL[n][2]/24; S1 = lambda n: TP.TL[n][3]/24
 # texto da frase, inicio no video, fim maximo (acelera so o necessario, entre MIN e MAX)
-MIN, MAX = 1.14, 1.42
-FR = [("Nesse mundo,", .08, 1.05), ("o Decorar não pode sair da cidade dele.", 1.12, 2.98), ("Existe uma barreira gigantesca em volta de tudo...", 3.10, 5.30), ("e dizem que lá fora é muito perigoso!", 5.42, 7.2),
+MIN, MAX = 1.10, 1.30
+FR = [("Nesse mundo,", .08, 1.05), ("o Decorar não pode sair da cidade dele.", 1.02, 2.92), ("Existe uma barreira gigantesca em volta de tudo...", 3.04, 4.98), ("e dizem que lá fora é muito perigoso!", 5.04, 7.24),
       ("Mas ontem à noite, ele encontrou uma passagem escondida em um beco...", 7.36, 10.35), ("e decidiu descobrir o que existia do outro lado.", 10.62, 13.3),
-      ("Quando ele atravessou,", 13.66, 14.75), ("encontrou outra cidade.", 14.80, 15.70), ("Ela era exatamente igual à dele...", 15.80, 17.12), ("só que não tinha absolutamente ninguém!", 17.22, 18.80),
+      ("Quando ele atravessou,", 13.60, 14.72), ("encontrou outra cidade.", 14.70, 15.68), ("Ela era exatamente igual à dele...", 15.72, 17.22), ("só que não tinha absolutamente ninguém!", 17.22, 18.95),
       ("Foi então que ele viu várias marcas nas paredes.", 20.70, 22.82), ("Parecia que alguma coisa andava de cabeça para baixo.", 22.92, 25.04),
       ("E quando ele percebeu o que estava no teto...", 26.40, 28.72), ("saiu correndo!", 28.92, 29.98), ("Mas aquela coisa conseguia seguir ele por qualquer parede!", 30.35, 32.95),
-      ("O Decorar achou que tinha conseguido escapar...", 37.45, 39.35), ("até encontrar uma sala cheia de câmeras.", 39.45, 41.15),
+      ("O Decorar achou que tinha conseguido escapar...", 37.36, 39.18), ("até encontrar uma sala cheia de câmeras.", 39.20, 41.10),
       ("Mas quando ele olhou para cima...", 43.66, 45.05), ("o monstro já tinha chegado antes dele.", 45.12, 47.08)]
 norm = lambda s: re.sub(r'\W', '', s.lower())
 def alinha(wd, TX):
