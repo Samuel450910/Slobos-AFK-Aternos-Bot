@@ -80,7 +80,7 @@ def interface(im, g, n):
         us = True; X = [S0(a)+(TP.novo(TP.TL[a][0]+b)-S0(a)) for a, b, _ in DIST]; m = float(np.interp(T, X, [q[2] for q in DIST])); u = pop(T-S0('s20'), .2); y = 150-300*(1-u); w = 700; x = (OW-w)/2; sh = 5*max(0, 1-m/7); x += sh*math.sin(g*2.3); y += sh*math.cos(g*3.1)
         rr(c, x-22, y-70, w+44, 150, 28, (22, 25, 34, 215)); rr(c, x-22, y-70, w+44, 150, 28, (255, 60, 44, 255), Style=skia.Paint.kStroke_Style, StrokeWidth=5); txt(c, 'O INVERTIDO', x+8, y-20, 40, al=0); txt(c, f'{m:.0f} m', x+w-8, y-18, 48, (255, 84, 64) if m < 6 else (255, 210, 60), al=1); rr(c, x, y+8, w, 44, 22, (60, 64, 78, 255)); v = max(.06, min(1, 1-m/15)); rr(c, x, y+8, w*v, 44, 22, (255, 60, 44, 255)); rr(c, x+8, y+13, max(4, w*v-16), 12, 6, (255, 150, 130, 160))
     q = T-S0('s20')
-    if 0 <= q < .95: us = True; s = pop(q, .12)*(1+.03*math.sin(g*2.5)); c.save(); c.translate(OW/2, 1010); c.scale(s, s); c.rotate(-4); txt(c, 'CORRA!', 0, 60, 250, (255, 52, 36), 38, TFs, a=int(255*min(1, (.95-q)/.12))); c.restore()
+    if 0 <= q < .95: us = True; s = pop(q, .12)*(1+.03*math.sin(g*2.5)); c.save(); c.translate(OW/2, 490); c.scale(s, s); c.rotate(-4); txt(c, 'CORRA!', 0, 60, 250, (255, 52, 36), 38, TFs, a=int(255*min(1, (.95-q)/.12))); c.restore()
     if n == 's29': us = True; aviso(c, t-.30, 1.30, 'FUGA CONCLUÍDA', 'Você escapou!', (60, 205, 90), ic_ok)
     if not us: return im
     a = sf.makeImageSnapshot().toarray(colorType=skia.kRGBA_8888_ColorType).astype(np.float32); al = a[..., 3:]/255; return np.clip(im*(1-al)+a[..., :3]*al, 0, 255).astype(np.uint8)
@@ -108,7 +108,7 @@ def ylayout(g):
         if L and sum(x[1] for x in L)+sp*len(L)+wd > mx: lines.append([]); L = lines[-1]
         L.append((t, wd, w))
     return f, lines, sp
-CY = dict(s04=1500, s16=420, s17=420, s18=420, s31=1500, s32=1500)            # altura da legenda por plano
+CY = dict(s04=1500, s16=420, s17=420, s18=330, s31=1500, s32=1500)            # altura da legenda por plano
 def caption(im, T, n):
     k = next((i for i, g in enumerate(GR) if g[0][0]-.04 <= T < min(g[-1][1]+.38, GR[i+1][0][0]-.04 if i+1 < len(GR) else 99)), None)
     if k is None: return im
