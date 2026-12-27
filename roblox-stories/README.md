@@ -42,6 +42,8 @@ Prévia rápida de um plano: `python3 render.py s17 --res 270 --spp 8 --at .1,.5
 
 Narrador sintético, gerado localmente com `voz/gerar_narrador.py`: o Piper pt_BR-faber (dados CC0) dá o sotaque brasileiro de referência e o Qwen3-TTS lê o roteiro com essa voz. `voz/narrador.flac` é a gravação usada (as nove falas em sequência) e `voz/narrador.json` traz o tempo de cada palavra (`voz/transcrever.py`). Para trocar por outra voz, substitua os dois arquivos e rode `vo_build.py` e `audio.py`: cada frase é encaixada sozinha no espaço dela (`FR`).
 
-Versão 3: voz fina de gás hélio (`src/voz_fina.py`: timbre, altura e exagero da melodia). `VOZ=normal` antes de `vo_build.py` e `audio.py` volta ao narrador grave.
+Versão 3: voz fina de gás hélio (`src/voz_fina.py`: timbre, altura e exagero da melodia). `VOZ=helio` antes de `vo_build.py` e `audio.py` escolhe essa voz e `VOZ=normal` volta ao narrador grave.
 
 Versão 4: vídeo acelerado e trilha nova. `VEL=1.5` (32 s, 36 fps) ou `VEL=2` (24 s, 48 fps) antes de `vo_build.py`, `audio.py` e `montar.sh`: os quadros são os mesmos, tocados mais rápido, e o som é refeito no tempo certo. A trilha (`src/trilha_liminal.py`) é uma composição própria no clima das Backrooms; `TRILHA=suspense` volta à das versões 2 e 3. `montar.sh` também grava uma cópia `_sem_musica.mp4`, para colocar no app do YouTube uma música licenciada por lá.
+
+Versão 5: mais calma, `VEL=1.25` (38,6 s, 30 fps), e voz no meio do caminho entre a normal e a de hélio (`VOZ=media`, o padrão).

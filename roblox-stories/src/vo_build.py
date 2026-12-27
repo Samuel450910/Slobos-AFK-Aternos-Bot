@@ -1,6 +1,6 @@
 """Narrador (3a pessoa) na linha do tempo nova: corta as frases da gravacao, acelera um pouco e grava vo.wav + words.json (legendas). Ninguem fala em cena."""
 import os, json, re, subprocess, sys, numpy as np, soundfile as sf, tempo as TP, voz_fina as VF
-W = os.environ['RB_WORK']; HELIO = os.environ.get('VOZ', 'helio') == 'helio'; ALTO = {'saiu correndo!': 1.18, 'e dizem que lá fora é muito perigoso!': 1.07, 'só que não tinha absolutamente ninguém!': 1.06, 'Mas aquela coisa conseguia seguir ele por qualquer parede!': 1.08, 'o monstro já tinha chegado antes dele.': 1.05}   # VOZ=normal volta ao narrador grave
+W = os.environ['RB_WORK']; HELIO = VF.VOZ != 'normal'; ALTO = {'saiu correndo!': 1.18, 'e dizem que lá fora é muito perigoso!': 1.07, 'só que não tinha absolutamente ninguém!': 1.06, 'Mas aquela coisa conseguia seguir ele por qualquer parede!': 1.08, 'o monstro já tinha chegado antes dele.': 1.05}   # VOZ=media (padrao), helio (bem fina) ou normal (narrador grave)
 FORTE = {'Existe uma barreira gigantesca em volta de tudo...': 1.3, 'saiu correndo!': 2.0, 'Mas aquela coisa conseguia seguir ele por qualquer parede!': 1.2}   # frases que disputam com a perseguicao
 SRC = W+'/vo/narrador'; SR = 48000; TOTAL = TP.F_TOT/TP.FPS; V = TP.VEL
 # texto da frase, inicio no video, fim maximo (acelera so o necessario, entre MIN e MAX)

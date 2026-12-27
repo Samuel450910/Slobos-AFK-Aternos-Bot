@@ -164,7 +164,7 @@ def gate(x, a, b, d=.03):
     """corta o som entre a e b (silencio dramatico)"""
     e = np.ones(len(x)); t = np.arange(len(x))/SR; e *= np.clip((a-t)/d, 0, 1)+np.clip((t-b)/d, 0, 1); return x*np.clip(e, 0, 1)[:, None]
 AUT = [('s01', 0, .46), ('s01', .8, .38), ('s05', -.1, .40), ('s05', 0, .52), ('s09', 0, .58), ('s12', -.1, .52), ('s12', 0, .66), ('s15', 0, .56), ('s16', 0, .54), ('s17', -.1, .74), ('s19', 0, .60), ('s20', -.05, .58), ('s20', 0, .60), ('s20', .12, .40), ('s20', .62, .40), ('s21', .1, .44), ('s23', 1.3, .44), ('s24', 0, .64), ('s28', 0, .62), ('s29', 0, .54), ('s31', 0, .60), ('s34', 0, .52), ('s35', -.1, .72)]
-HELIO = os.environ.get('VOZ', 'helio') == 'helio'
+VOZ = os.environ.get('VOZ', 'media'); HELIO = VOZ != 'normal'
 TRILHA = os.environ.get('TRILHA', 'liminal')                       # liminal (clima Backrooms) ou suspense (versoes 2 e 3)
 if TRILHA == 'liminal': AUT = [('s01', 0, .74), ('s05', 0, .84), ('s09', 0, .90), ('s12', 0, .80), ('s15', 0, .74), ('s17', 0, .74), ('s19', 0, .66), ('s20', 0, .80), ('s20', .12, .50), ('s20', .5, .55), ('s21', .1, .80), ('s24', -.1, .85), ('s24', .15, 1.15), ('s28', 0, 1.10), ('s29', 0, .95), ('s31', 0, .66), ('s32', 0, .50), ('s33', 0, .66), ('s34', 0, .85), ('s35', -.1, .95)]
 def main():
@@ -172,7 +172,7 @@ def main():
     else: musica()
     efeitos(); vo, sr = sf.read(W+'/vo/vo.wav'); assert sr == SR; vo = np.pad(vo, (0, max(0, L_-len(vo))))[:L_]
     # voz: corta grave, presenca, compressao leve
-    v = filt(vo, 170) if HELIO else filt(vo, 80); v = v+.45*filt(v, 1800, 6000)-.20*filt(v, 8000, 14000) if HELIO else v+.22*filt(v, 2600, 6500);   # helio: presenca para nao embolar e um pouco menos de chiado
+    v = filt(vo, 170 if VOZ == 'helio' else 120) if HELIO else filt(vo, 80); v = v+.45*filt(v, 1800, 6000)-.20*filt(v, 8000, 14000) if HELIO else v+.22*filt(v, 2600, 6500);   # helio: presenca para nao embolar e um pouco menos de chiado
     e = np.sqrt(ss.sosfiltfilt(ss.butter(1, 12, fs=SR, output='sos'), v**2).clip(1e-12)); thr = .075; v = v*np.minimum(1, (thr/np.maximum(e, 1e-6)))**.40; v = v/np.sqrt((v[np.abs(vo) > .02]**2).mean())*.125
     hall, room, tun = ir(2.8, 1, 5200), ir(.55, 2, 7000, .004), ir(1.7, 3, 4200, .008)
     mus = BUS['mus']+rev(BUS['mus'], hall, .13)+BUS['musL']*.85+rev(BUS['musL'], hall, .42); mus = gate(mus, S0('s17')-.03, novo(40.4)-.02); mus = gate(mus, S0('s35')-.06, novo(69.84)-.02)

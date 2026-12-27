@@ -52,7 +52,7 @@ def compor(L, Q, S0, novo, fim):
     for i in range(a, int(z/Q)):
         k = (i-a) % 32; nt, r = AC[k//8]; r = (34, 33, 31, 32)[k//8]
         if k % 4 == 0: put('x', i*Q, kick(1), .95)
-        if k % 8 == 4: put('x', i*Q, clap(1, i % 5), .80)
+        if k % (4 if Q > .17 else 8) == (2 if Q > .17 else 4): put('x', i*Q, clap(1, i % 5), .80)      # video mais lento: bateria em dobro na corrida
         put('x', i*Q, hat(.7 if i % 2 == 0 else .4, k % 4 == 2, i % 7), .26); put('x', i*Q, sub808(r, Q*.95, .9, 2.2), .40 if k % 4 else .25); put('x', i*Q, spic(r+24+f[k % 8], .8, .10, i), .34); put('x', (i+.5)*Q, spic(r+36+f[(k+3) % 8], .5, .08, i+200), .20)
         [put('xm', i*Q, np.tanh(tecla(m, l*Q*.8, 1, i, 2)*4)*.35, .55) for s, m, l in MEL if s == k]
     # 7) alivio: a musica feliz volta por um instante; na sala das cameras ela sai dos alto-falantes e vai derretendo
