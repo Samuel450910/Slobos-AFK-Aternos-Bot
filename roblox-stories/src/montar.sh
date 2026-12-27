@@ -1,7 +1,7 @@
 #!/bin/bash
 # planos renderizados -> tratamento em paralelo -> MP4 final 1080x1920
 # VEL=1.5 acelera; SO=video ou SO=som faz so uma etapa
-set -e; cd "$(dirname "$0")"; OUT="${1:-$RB_WORK/video_final.mp4}"
+set -e; cd "$(dirname "$0")"; OUT="${1:-$RB_WORK/video_final.mp4}"; mkdir -p "$RB_WORK/fin"
 # so refaz o plano cujo tratamento ficou mais velho que os quadros, as legendas ou o codigo
 velho() { m="$RB_WORK/fin/$1.mkv"; for x in finish.py post.py tempo.py "$RB_WORK/vo/words.json" "$RB_WORK/exr/$1"; do [ -e "$x" ] && [ ! "$m" -nt "$x" ] && { rm -f "$m"; echo $1; return; }; done; true; }
 [ "$SO" = som ] || for n in ${PLANOS:-$(seq -f 's%02g' 1 35) fim}; do velho $n; done | VEL=1 xargs -r -P ${J:-4} -n 1 python3 finish.py 2>&1 | grep -E "^FIN|Error" || true
