@@ -47,3 +47,5 @@ Versão 3: voz fina de gás hélio (`src/voz_fina.py`: timbre, altura e exagero 
 Versão 4: vídeo acelerado e trilha nova. `VEL=1.5` (32 s, 36 fps) ou `VEL=2` (24 s, 48 fps) antes de `vo_build.py`, `audio.py` e `montar.sh`: os quadros são os mesmos, tocados mais rápido, e o som é refeito no tempo certo. A trilha (`src/trilha_liminal.py`) é uma composição própria no clima das Backrooms; `TRILHA=suspense` volta à das versões 2 e 3. `montar.sh` também grava uma cópia `_sem_musica.mp4`, para colocar no app do YouTube uma música licenciada por lá.
 
 Versão 5: mais calma, `VEL=1.25` (38,6 s, 30 fps), e voz no meio do caminho entre a normal e a de hélio (`VOZ=media`, o padrão).
+
+Para usar uma música de arquivo no lugar da trilha: `TRILHA=/caminho/musica.wav` antes de `audio.py` (`MUSICA_DB` é o volume, `MUSICA_BAIXA` quanto ela baixa sob a voz). O arquivo da música não fica no repositório.

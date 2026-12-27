@@ -165,10 +165,19 @@ def gate(x, a, b, d=.03):
     e = np.ones(len(x)); t = np.arange(len(x))/SR; e *= np.clip((a-t)/d, 0, 1)+np.clip((t-b)/d, 0, 1); return x*np.clip(e, 0, 1)[:, None]
 AUT = [('s01', 0, .46), ('s01', .8, .38), ('s05', -.1, .40), ('s05', 0, .52), ('s09', 0, .58), ('s12', -.1, .52), ('s12', 0, .66), ('s15', 0, .56), ('s16', 0, .54), ('s17', -.1, .74), ('s19', 0, .60), ('s20', -.05, .58), ('s20', 0, .60), ('s20', .12, .40), ('s20', .62, .40), ('s21', .1, .44), ('s23', 1.3, .44), ('s24', 0, .64), ('s28', 0, .62), ('s29', 0, .54), ('s31', 0, .60), ('s34', 0, .52), ('s35', -.1, .72)]
 VOZ = os.environ.get('VOZ', 'media'); HELIO = VOZ != 'normal'
-TRILHA = os.environ.get('TRILHA', 'liminal')                       # liminal (clima Backrooms) ou suspense (versoes 2 e 3)
+def arquivo(env, hall):
+    """musica de um arquivo: comeca na primeira batida, volume constante, abaixa um pouco (mais na faixa da fala) quando o narrador fala, para na revelacao e no corte final"""
+    x, sr = sf.read(ARQ, always_2d=True); x = x[:, :2] if x.shape[1] > 1 else np.repeat(x, 2, 1); x = ss.resample_poly(x, SR, sr) if sr != SR else x; m = np.abs(x).max(1); x = x[max(0, int(np.argmax(m > .05*m.max()))-N(.01)):]
+    x = np.tile(x, (int(np.ceil(L_/len(x))), 1))[:L_]; x = x/np.sqrt((x[:N(T_END)]**2).mean())*10**(float(os.environ.get('MUSICA_DB', -17))/20)
+    fala = np.stack([ss.sosfiltfilt(ss.butter(2, (450, 3800), 'band', fs=SR, output='sos'), x[:, k]) for k in (0, 1)], 1); d = lambda db: 10**(-db*env/20)[:, None]; a, b = (float(v) for v in os.environ.get('MUSICA_BAIXA', '5,9').split(',')); y = (x-fala)*d(a)+fala*d(b)
+    t = np.arange(L_)/SR; y = y*np.interp(t, [0, S0('s20'), S0('s20')+.3, S0('s28'), S1('s28'), T_END], [1, 1, 1.18, 1.18, 1, 1])[:, None]                              # um pouco mais alta na perseguicao
+    y = gate(y, S0('s17')-.03, novo(40.4)-.02, .05); f = y*np.clip((F_PRETO-t)/.02, 0, 1)[:, None]; eco = f*np.clip((t-F_PRETO+.8)/.05, 0, 1)[:, None]; return f+rev(eco, hall, .30)
+TRILHA = os.environ.get('TRILHA', 'liminal')                       # liminal (clima Backrooms), suspense (versoes 2 e 3) ou o caminho de um arquivo de musica
+ARQ = TRILHA if os.path.isfile(TRILHA) else ''
 if TRILHA == 'liminal': AUT = [('s01', 0, .74), ('s05', 0, .84), ('s09', 0, .90), ('s12', 0, .80), ('s15', 0, .74), ('s17', 0, .74), ('s19', 0, .66), ('s20', 0, .80), ('s20', .12, .50), ('s20', .5, .55), ('s21', .1, .80), ('s24', -.1, .85), ('s24', .15, 1.15), ('s28', 0, 1.10), ('s29', 0, .95), ('s31', 0, .66), ('s32', 0, .50), ('s33', 0, .66), ('s34', 0, .85), ('s35', -.1, .95)]
 def main():
-    if TRILHA == 'liminal': import trilha_liminal as TR; BUS.update(TR.compor(L_, Q, S0, novo, F_PRETO))
+    if ARQ: BUS.update(mus=np.zeros((L_, 2)), musL=np.zeros((L_, 2)))
+    elif TRILHA == 'liminal': import trilha_liminal as TR; BUS.update(TR.compor(L_, Q, S0, novo, F_PRETO))
     else: musica()
     efeitos(); vo, sr = sf.read(W+'/vo/vo.wav'); assert sr == SR; vo = np.pad(vo, (0, max(0, L_-len(vo))))[:L_]
     # voz: corta grave, presenca, compressao leve
@@ -179,9 +188,10 @@ def main():
     sfx = BUS['sfx']+rev(BUS['sfx'], room, .16)+BUS['sfxH']+rev(BUS['sfxH'], tun, .34); amb = gate(BUS['amb'], 69.45, 71.0) if False else BUS['amb']
     env = ss.sosfiltfilt(ss.butter(1, 3.2, fs=SR, output='sos'), (np.abs(vo) > .012).astype(float)).clip(0, 1); duck = lambda db: 10**(-db*env/20)[:, None]
     voz = st(v)/1.0; voz = voz+rev(voz, room, .035); cut = np.clip((F_PRETO-np.arange(L_)/SR)/.012, 0, 1)[:, None]; tail = np.clip((T_END-np.arange(L_)/SR)/.30, 0, 1)[:, None]
-    G = dict(voz=1.36 if HELIO else 1.22, mus=.95, sfx=.50 if TRILHA == 'liminal' else .60, amb=.62); D = dict(mus=0, sfx=9.0 if HELIO else 5.0, amb=4.0)
+    G = dict(voz=1.36 if HELIO else 1.22, mus=.95, sfx=.60 if TRILHA == 'suspense' else .50, amb=.62); D = dict(mus=0, sfx=9.0 if HELIO else 5.0, amb=4.0)
     t = np.arange(L_)/SR; aut = np.interp(t, *zip(*[(S0(n)+d, v) for n, d, v in AUT]+[(T_END, .75)]))[:, None]
     lo = np.stack([ss.sosfiltfilt(ss.butter(2, 260, fs=SR, output='sos'), mus[:, k]) for k in (0, 1)], 1); mus = (lo*duck(10.0)+(mus-lo)*duck(15.0 if HELIO else 12.0))*aut                      # abre espaco para a fala sem sumir com o grave
+    if ARQ: mus = arquivo(env, hall)/G['mus']
     fx = dict(voz=voz*G['voz'], mus=mus*G['mus']*duck(D['mus'])*tail, sfx=sfx*G['sfx']*duck(D['sfx'])*cut, amb=amb*G['amb']*duck(D['amb'])*cut)
     n = N(T_END); m = sum(fx.values())[:n]; m = filt(m, 28); pk = np.abs(m).max(); w = N(.005); e = ss.windows.hann(2*w+1); from scipy.ndimage import maximum_filter1d; g = np.minimum(1, .84/np.maximum(maximum_filter1d(np.abs(m).max(1), 2*w+1), 1e-6)); g = -maximum_filter1d(-g, N(.03)); g = ss.fftconvolve(np.pad(g, w, mode='edge'), e/e.sum(), 'valid'); m = m*g[:, None]
     for k, x in fx.items(): sf.write(f'{W}/vo/stem_{k}.wav', x[:n].astype(np.float32), SR, subtype='FLOAT')
