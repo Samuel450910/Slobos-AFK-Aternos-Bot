@@ -1,6 +1,8 @@
 """Narrador (3a pessoa) na linha do tempo nova: corta as frases da gravacao, acelera um pouco e grava vo.wav + words.json (legendas). Ninguem fala em cena."""
-import os, json, re, subprocess, sys, numpy as np, soundfile as sf, tempo as TP
-W = os.environ['RB_WORK']; SRC = W+'/vo/narrador'; SR = 48000; TOTAL = TP.F_TOT/24; S0 = lambda n: TP.TL[n][2]/24; S1 = lambda n: TP.TL[n][3]/24
+import os, json, re, subprocess, sys, numpy as np, soundfile as sf, tempo as TP, voz_fina as VF
+W = os.environ['RB_WORK']; HELIO = os.environ.get('VOZ', 'helio') == 'helio'; ALTO = {'saiu correndo!': 1.18, 'e dizem que lá fora é muito perigoso!': 1.07, 'só que não tinha absolutamente ninguém!': 1.06, 'Mas aquela coisa conseguia seguir ele por qualquer parede!': 1.08, 'o monstro já tinha chegado antes dele.': 1.05}   # VOZ=normal volta ao narrador grave
+FORTE = {'saiu correndo!': 2.0, 'Mas aquela coisa conseguia seguir ele por qualquer parede!': 1.2}   # frases que disputam com a perseguicao
+SRC = W+'/vo/narrador'; SR = 48000; TOTAL = TP.F_TOT/24; S0 = lambda n: TP.TL[n][2]/24; S1 = lambda n: TP.TL[n][3]/24
 # texto da frase, inicio no video, fim maximo (acelera so o necessario, entre MIN e MAX)
 MIN, MAX = 1.10, 1.30
 FR = [("Nesse mundo,", .08, 1.05), ("o Decorar não pode sair da cidade dele.", 1.02, 2.92), ("Existe uma barreira gigantesca em volta de tudo...", 3.04, 4.98), ("e dizem que lá fora é muito perigoso!", 5.04, 7.24),
@@ -29,8 +31,8 @@ def main():
         # limites pela energia: recua ate o silencio (ou o ponto mais baixo) entre as palavras vizinhas
         lo, hi = int(max(0, pa-.02, a-.25)*sr), int((a+.12)*sr); q = np.nonzero(e[lo:hi] > lim)[0]; ia = lo+q[0] if len(q) and e[lo] < lim else lo+int(np.argmin(e[lo:hi]))
         lo, hi = int(max(a, b-.12)*sr), int(min(nx+.05, b+.45)*sr); q = np.nonzero(e[lo:hi] > lim)[0]; m = lo+int(np.argmin(e[lo:hi])); ib = lo+q[-1] if len(q) and e[hi-1] < lim else m
-        x = w[max(0, ia-int(.012*sr)):ib+int(.05*sr)]; d = len(x)/sr; tp = min(MAX, max(MIN, d/(t1-t0))); sf.write(W+'/vo/_a.wav', x, sr); subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', W+'/vo/_a.wav', '-af', f'rubberband=tempo={tp}:formant=preserved:pitchq=quality,aresample={SR}', W+'/vo/_b.wav'], check=True)
-        y, _ = sf.read(W+'/vo/_b.wav'); r = int(.006*SR); y[:r] *= np.linspace(0, 1, r); r = int(.03*SR); y[-r:] *= np.linspace(1, 0, r); s = int(t0*SR); out[s:s+len(y)] += y; end = t0+len(y)/SR
+        x = w[max(0, ia-int(.012*sr)):ib+int(.05*sr)]; d = len(x)/sr; tp = min(MAX, max(MIN, d/(t1-t0))); sf.write(W+'/vo/_a.wav', x, sr); subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', W+'/vo/_a.wav', '-af', (f'rubberband=tempo={tp}:pitch={VF.TIMBRE}:formant=shifted:pitchq=quality' if HELIO else f'rubberband=tempo={tp}:formant=preserved:pitchq=quality')+f',aresample={SR}', W+'/vo/_b.wav'], check=True)
+        y, _ = sf.read(W+'/vo/_b.wav'); y = VF.nota(y, SR, VF.NOTA*ALTO.get(f, 1)) if HELIO else y; r = int(.006*SR); y[:r] *= np.linspace(0, 1, r); r = int(.03*SR); y[-r:] *= np.linspace(1, 0, r); y *= FORTE.get(f, 1); s = int(t0*SR); out[s:s+len(y)] += y; end = t0+len(y)/SR
         c = ia/sr-.012; [words.append((round(max(t0, t0+(p-c)/tp), 3), round(min(end, t0+(z-c)/tp), 3), t, i)) for (p, z, *_), t in zip(g, f.split())]; print('%5.2f-%5.2f (max %5.2f) x%.2f %s %s' % (t0, end, t1, tp, 'PASSA' if end > t1+.03 else '', f))
     sf.write(W+'/vo/vo.wav', out[:int(TOTAL*SR)], SR); json.dump(words, open(W+'/vo/words.json', 'w'), ensure_ascii=False)
 if __name__ == '__main__': main()
