@@ -2,8 +2,8 @@
 import os, sys, math, json, numpy as np, scipy.signal as ss, soundfile as sf
 from synth import *
 import tempo as TP
-from tempo import TL, Q, novo
-W = os.environ['RB_WORK']; T_END = TP.F_TOT/24; F_PRETO = TP.F_END/24; BUS = {}; L_ = N(T_END)+SR*6; MAPA = [False]
+from tempo import TL, Q, novo, FPS
+W = os.environ['RB_WORK']; T_END = TP.F_TOT/FPS; F_PRETO = TP.F_END/FPS; BUS = {}; L_ = N(T_END)+SR*6; MAPA = [False]
 def put(b, t, x, g=1., pan=0.):
     if MAPA[0]: t = novo(t)                                         # efeitos sao escritos no tempo velho dos planos
     x = st(x, pan)*g; o = BUS.setdefault(b, np.zeros((L_, 2))); i = N(t); j = max(0, -i); i = max(0, i); e = min(L_, i+len(x)-j); o[i:e] += x[j:j+e-i]
@@ -20,7 +20,7 @@ def scuttle(t0, d, s, stride, v=.5, metal=.5, pan=(0, 0), bus='sfx', seed=0):
         for i, t in enumerate(cross(s, d, o, stride)): put(bus, t0+t, claw(1, seed+i*4+k, metal), v*(1 if k in (0, 2) else .7), pan[0]+(pan[1]-pan[0])*t/d+(.25 if k < 2 else -.25))
 
 # ================= MUSICA (re menor, 128 bpm; tema proprio; os cortes caem na batida) =================
-TEMA = [74, 81, 77, 76, 74, 69, 73, 74]; S0 = lambda n: TL[n][2]/24; S1 = lambda n: TL[n][3]/24
+TEMA = [74, 81, 77, 76, 74, 69, 73, 74]; S0 = lambda n: TL[n][2]/FPS; S1 = lambda n: TL[n][3]/FPS
 def grade(a, b, k=2):
     """instantes da grade (k divisoes por meia batida) entre a e b: (indice na semicolcheia, t)"""
     i = int(math.ceil(a/(Q/k)-.05))
@@ -104,15 +104,15 @@ def musica():
 def lampz(t0, d, seed, i, v, base=.3):
     """zumbido de lampada acompanhando a mesma falha da imagem (shots.flick)"""
     n = N(d); x = np.zeros(n); t = np.arange(n)/SR; hum = sum(np.sin(2*np.pi*120*k*t)*g for k, g in ((1, .5), (2, .35), (3, .2), (5, .15), (9, .06)))*.25+filt(noise(n, seed), 5000, 12000)*.10; g = np.ones(n); deep = .9 if i in (1, 3) else base
-    for f in range(int(t0*24), int((t0+d)*24)+1):
-        T = f/24; r = np.random.default_rng(int(T*24)*31+i*7); s = math.sin(T*7.3+i*7)*math.sin(T*3.1+i*14); off = r.random() < (.55 if s > .35 else .04); a = N(T-t0); g[max(0, a):max(0, a+SR//24)] = 1-deep*off
-        if off and deep > .5 and 0 <= a: put('sfx', T, zap(.07, 1, f), v*.7, .3)
+    for f in range(int(t0*FPS), int((t0+d)*FPS)+1):
+        T = f/24; r = np.random.default_rng(int(T*24)*31+i*7); s = math.sin(T*7.3+i*7)*math.sin(T*3.1+i*14); off = r.random() < (.55 if s > .35 else .04); a = N(f/FPS-t0); g[max(0, a):max(0, a+int(SR/FPS))] = 1-deep*off
+        if off and deep > .5 and 0 <= a: put('sfx', f/FPS, zap(.07, 1, f), v*.7, .3)
     k = np.ones(120)/120; put('amb', t0, fade(hum*np.convolve(g, k, 'same'), .02, .02), v)
 def efeitos():
     MAPA[0] = True; _efeitos(); MAPA[0] = False
     for i, g in ((0, .20), (1, .22), (4, .14)): lampz(S0('s15'), S1('s21')-S0('s15'), 7+i, i, g)
     for f in range(TL['s31'][2], TL['s34'][3]):                        # sirene surda em fase com a luz vermelha (1,5 Hz)
-        if math.sin(f/24*2*math.pi*1.5) > 0 and not math.sin((f-1)/24*2*math.pi*1.5) > 0: put('sfxH', f/24, filt(beep((233,), .27, 0, 1, 1, 2.2), hi=900), .16 if f < TL['s33'][2] else .10)
+        if math.sin(f/24*2*math.pi*1.5) > 0 and not math.sin((f-1)/24*2*math.pi*1.5) > 0: put('sfxH', f/FPS, filt(beep((233,), .27, 0, 1, 1, 2.2), hi=900), .16 if f < TL['s33'][2] else .10)
     interface()
 def _efeitos():
     S = 'sfx'; R = 'sfxH'; A = 'amb'                                # sfxH: reverb de galpao/corredor
@@ -165,8 +165,12 @@ def gate(x, a, b, d=.03):
     e = np.ones(len(x)); t = np.arange(len(x))/SR; e *= np.clip((a-t)/d, 0, 1)+np.clip((t-b)/d, 0, 1); return x*np.clip(e, 0, 1)[:, None]
 AUT = [('s01', 0, .46), ('s01', .8, .38), ('s05', -.1, .40), ('s05', 0, .52), ('s09', 0, .58), ('s12', -.1, .52), ('s12', 0, .66), ('s15', 0, .56), ('s16', 0, .54), ('s17', -.1, .74), ('s19', 0, .60), ('s20', -.05, .58), ('s20', 0, .60), ('s20', .12, .40), ('s20', .62, .40), ('s21', .1, .44), ('s23', 1.3, .44), ('s24', 0, .64), ('s28', 0, .62), ('s29', 0, .54), ('s31', 0, .60), ('s34', 0, .52), ('s35', -.1, .72)]
 HELIO = os.environ.get('VOZ', 'helio') == 'helio'
+TRILHA = os.environ.get('TRILHA', 'liminal')                       # liminal (clima Backrooms) ou suspense (versoes 2 e 3)
+if TRILHA == 'liminal': AUT = [('s01', 0, .74), ('s05', 0, .84), ('s09', 0, .90), ('s12', 0, .80), ('s15', 0, .74), ('s17', 0, .74), ('s19', 0, .66), ('s20', 0, .80), ('s20', .12, .50), ('s20', .5, .55), ('s21', .1, .80), ('s24', -.1, .85), ('s24', .15, 1.15), ('s28', 0, 1.10), ('s29', 0, .95), ('s31', 0, .66), ('s32', 0, .50), ('s33', 0, .66), ('s34', 0, .85), ('s35', -.1, .95)]
 def main():
-    musica(); efeitos(); vo, sr = sf.read(W+'/vo/vo.wav'); assert sr == SR; vo = np.pad(vo, (0, max(0, L_-len(vo))))[:L_]
+    if TRILHA == 'liminal': import trilha_liminal as TR; BUS.update(TR.compor(L_, Q, S0, novo, F_PRETO))
+    else: musica()
+    efeitos(); vo, sr = sf.read(W+'/vo/vo.wav'); assert sr == SR; vo = np.pad(vo, (0, max(0, L_-len(vo))))[:L_]
     # voz: corta grave, presenca, compressao leve
     v = filt(vo, 170) if HELIO else filt(vo, 80); v = v+.45*filt(v, 1800, 6000)-.20*filt(v, 8000, 14000) if HELIO else v+.22*filt(v, 2600, 6500);   # helio: presenca para nao embolar e um pouco menos de chiado
     e = np.sqrt(ss.sosfiltfilt(ss.butter(1, 12, fs=SR, output='sos'), v**2).clip(1e-12)); thr = .075; v = v*np.minimum(1, (thr/np.maximum(e, 1e-6)))**.40; v = v/np.sqrt((v[np.abs(vo) > .02]**2).mean())*.125
@@ -175,13 +179,14 @@ def main():
     sfx = BUS['sfx']+rev(BUS['sfx'], room, .16)+BUS['sfxH']+rev(BUS['sfxH'], tun, .34); amb = gate(BUS['amb'], 69.45, 71.0) if False else BUS['amb']
     env = ss.sosfiltfilt(ss.butter(1, 3.2, fs=SR, output='sos'), (np.abs(vo) > .012).astype(float)).clip(0, 1); duck = lambda db: 10**(-db*env/20)[:, None]
     voz = st(v)/1.0; voz = voz+rev(voz, room, .035); cut = np.clip((F_PRETO-np.arange(L_)/SR)/.012, 0, 1)[:, None]; tail = np.clip((T_END-np.arange(L_)/SR)/.30, 0, 1)[:, None]
-    G = dict(voz=1.36 if HELIO else 1.22, mus=.95, sfx=.60, amb=.62); D = dict(mus=0, sfx=9.0 if HELIO else 5.0, amb=4.0)
+    G = dict(voz=1.36 if HELIO else 1.22, mus=.95, sfx=.50 if TRILHA == 'liminal' else .60, amb=.62); D = dict(mus=0, sfx=9.0 if HELIO else 5.0, amb=4.0)
     t = np.arange(L_)/SR; aut = np.interp(t, *zip(*[(S0(n)+d, v) for n, d, v in AUT]+[(T_END, .75)]))[:, None]
     lo = np.stack([ss.sosfiltfilt(ss.butter(2, 260, fs=SR, output='sos'), mus[:, k]) for k in (0, 1)], 1); mus = (lo*duck(10.0)+(mus-lo)*duck(15.0 if HELIO else 12.0))*aut                      # abre espaco para a fala sem sumir com o grave
     fx = dict(voz=voz*G['voz'], mus=mus*G['mus']*duck(D['mus'])*tail, sfx=sfx*G['sfx']*duck(D['sfx'])*cut, amb=amb*G['amb']*duck(D['amb'])*cut)
     n = N(T_END); m = sum(fx.values())[:n]; m = filt(m, 28); pk = np.abs(m).max(); w = N(.005); e = ss.windows.hann(2*w+1); from scipy.ndimage import maximum_filter1d; g = np.minimum(1, .84/np.maximum(maximum_filter1d(np.abs(m).max(1), 2*w+1), 1e-6)); g = -maximum_filter1d(-g, N(.03)); g = ss.fftconvolve(np.pad(g, w, mode='edge'), e/e.sum(), 'valid'); m = m*g[:, None]
     for k, x in fx.items(): sf.write(f'{W}/vo/stem_{k}.wav', x[:n].astype(np.float32), SR, subtype='FLOAT')
     sf.write(W+'/vo/mix_raw.wav', m.astype(np.float32), SR, subtype='FLOAT'); print('pico', round(float(pk), 2))
+    ms = sum(x for k, x in fx.items() if k != 'mus')[:n]; ms = filt(ms, 28); ms *= np.minimum(1, .84/max(1e-6, np.abs(ms).max())) if np.abs(ms).max() > .84 else 1; sf.write(W+'/vo/mix_sem_musica.wav', ms.astype(np.float32), SR, subtype='FLOAT')
     if '-v' not in sys.argv: return
     for a in np.arange(0, T_END, 2.6):
         i, j = N(a), min(n, N(a+2.6)); print('%5.1f ' % a+' '.join('%s %6.1f' % (k, 20*np.log10(np.sqrt((x[i:j]**2).mean())+1e-9)) for k, x in fx.items()))
