@@ -1,13 +1,13 @@
 import sys,os,subprocess,numpy as np,cv2,math
 sys.path.insert(0,'../proj'); import caps
 from timeline import SH,END,FPS,shots
-cv2.setNumThreads(1); F='../proj/frames/'; W,H=1080,1920; SS=shots(); ST=dict(SH); TOT=int(round(59.8*FPS))
+cv2.setNumThreads(1); F='../proj/frames/'; W,H=1080,1920; SS=shots(); ST=dict(SH); TOT=int(round(60.6*FPS)); OUT=36  # 24 fps x 1,5
 def loc(n):
     for k,a,b in SS:
         if a<=n<b: return k,n-a
     return SS[-1][0],SS[-1][2]-SS[-1][1]-1
 # grade por cena: ganho, gama, saturacao, vinheta, bloom
-G={'s1':(1.16,1.03,1.20,.16,.20),'s2':(1.17,1.03,1.18,.18,.18),'s3':(1.15,1.03,1.20,.18,.16),'s4':(1.22,1.10,1.12,.22,.26),'s5':(1.30,1.16,1.10,.30,.34),'s6':(1.24,1.10,1.10,.28,.32),'s6d':(1.30,1.16,1.14,.26,.42),'s6c':(1.22,1.12,1.10,.30,.24)}
+G={'s5e':(1.12,1.12,1.08,.28,.18),'s5c':(1.22,1.16,1.10,.28,.24),'s1':(1.16,1.03,1.20,.16,.20),'s2':(1.05,.97,1.14,.20,.09),'s3':(1.15,1.03,1.20,.18,.16),'s4':(1.22,1.10,1.12,.22,.26),'s5':(1.30,1.16,1.10,.30,.34),'s6':(1.24,1.10,1.10,.28,.32),'s6d':(1.30,1.16,1.14,.26,.42),'s6c':(1.22,1.12,1.10,.30,.24)}
 yy,xx=np.mgrid[0:H,0:W].astype(np.float32); R2=((xx/W-.5)**2*1.1+(yy/H-.48)**2*1.0); R2/=R2.max()
 FL=[(14.09,.75,(255,255,255),.16),(26.30,.42,(60,40,255),.30),(27.31,.35,(255,255,255),.12),(37.63,.40,(40,30,255),.35),(50.98,.55,(255,235,220),.14),(51.14,.35,(255,235,220),.10),(54.45,.60,(255,255,255),.14),(56.07,.28,(60,40,255),.25)]
 def frame(n):
@@ -31,7 +31,7 @@ def frame(n):
     return np.clip(x+.5,0,255).astype(np.uint8)
 def fim(t):
     import skia
-    q=t-59.02; al=float(np.interp(q,[0,.12,.62,.78],[0,1,1,0])); s=float(np.interp(q,[0,.10,.18],[1.25,.98,1.0])); f=skia.Font(caps.FT,190); sf=skia.Surface(W,H); c=sf.getCanvas(); c.clear(0); c.translate(W/2,H/2); c.scale(s,s); f.setEdging(skia.Font.Edging.kAntiAlias)
+    q=t-59.02; al=float(np.interp(q,[0,.12,1.30,1.56],[0,1,1,0])); s=float(np.interp(q,[0,.10,.18],[1.25,.98,1.0])); f=skia.Font(caps.FT,190); sf=skia.Surface(W,H); c=sf.getCanvas(); c.clear(0); c.translate(W/2,H/2); c.scale(s,s); f.setEdging(skia.Font.Edging.kAntiAlias)
     c.drawString('FIM',-f.measureText('FIM')/2,68,f,skia.Paint(AntiAlias=True,Color=caps.hx('FFFFFF',int(255*al)))); return sf.makeImageSnapshot().toarray(colorType=skia.kRGBA_8888_ColorType)
 if __name__=='__main__':
     if sys.argv[1]=='still':
@@ -42,7 +42,7 @@ if __name__=='__main__':
     else:
         from multiprocessing import Pool
         out=sys.argv[2]; a,b=(int(sys.argv[3]),int(sys.argv[4])) if len(sys.argv)>4 else (0,TOT)
-        ff=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-vf','scale=out_color_matrix=bt709:out_range=tv','-c:v','libx264','-preset','medium','-crf','16','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-g','24',out],stdin=subprocess.PIPE)
+        ff=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r',str(OUT),'-i','-','-vf','scale=out_color_matrix=bt709:out_range=tv','-c:v','libx264','-preset','medium','-crf','16','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-g','36',out],stdin=subprocess.PIPE)
         with Pool(4) as P:
             for i,x in enumerate(P.imap(frame,range(a,b),chunksize=2)):
                 assert x is not None,('quadro ausente',a+i,loc(a+i)); ff.stdin.write(x.tobytes())

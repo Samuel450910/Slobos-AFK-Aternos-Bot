@@ -157,7 +157,7 @@ def corridor(dark=False):
     for side in(-1,1):
         for y in(-26,-12.5,1.0): locker_row(side*(X-.45),y,6,-side)
         for i,y in enumerate((-15.0,-1.6)):
-            rbox('dr',.14,3.2,7.0,mat('door','b5713a',.5),None,(side*(X-.04),y,3.5),b=.03,c=.03); rbox('drf',.2,3.7,7.3,mat('ctr','ffffff',.5),None,(side*(X+.02),y,3.6),b=.03,c=.03); quad('dn',2.0,.86,T(f'door{(i*2+(side>0))%3}'),None,(side*(X-.16),y,6.0),(0,0,90*side)); rbox('dw',.05,1.0,1.6,mat('dglass','243040',.1),None,(side*(X-.12),y,4.6),b=.02,c=.02)
+            rbox('dr',.14,3.2,7.0,mat('door','b5713a',.5),None,(side*(X-.04),y,3.5),b=.03,c=.03); rbox('drf',.2,3.7,7.3,mat('ctr','ffffff',.5),None,(side*(X+.02),y,3.6),b=.03,c=.03); quad('dn',2.0,.86,T(f'door{(i*2+(side>0))%3}'),None,(side*(X-.16),y,6.0),(0,0,-90*side)); rbox('dw',.05,1.0,1.6,mat('dglass','243040',.1),None,(side*(X-.12),y,4.6),b=.02,c=.02)
     for y in(-28,-20,-12,-4,4,12):
         rbox('lum',1.4,3.4,.16,mat('lumb','e8e8e8',.5),None,(0,y,H-.1),b=.03,c=.03)
         quad('lq',1.2,3.2,mat('lumof','6d7278',.4) if dark else mat('lumon','fff6e0',.5,emit=4),None,(0,y,H-.2),(-90,0,0))

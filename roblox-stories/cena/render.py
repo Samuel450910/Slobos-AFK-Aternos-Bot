@@ -15,4 +15,4 @@ if mode=='test':   # test shot:frac,frac ...
         n,fr_=q.split(':'); N=SL[n][1]-SL[n][0]; go(n,[min(N-1,int(float(x)*N)) for x in fr_.split(',')],ROOT+'../bench/t_{name}_{f:03d}.png',360,640,int(a[1]))
 else:
     for n in (a[1:] or [k for k,_,_ in shots()]):
-        os.makedirs(ROOT+'frames/'+n,exist_ok=True); go(n,range(SL[n][1]-SL[n][0]) if not TT else [3,20],ROOT+('frames/{name}/{f:04d}.png' if not TT else '../bench/full_{name}_{f}.png'),int(os.environ.get('RW','1080')),int(os.environ.get('RH','1920')),int(os.environ.get('SPP','2' if n[:2]=='s4' else '3')))
+        os.makedirs(ROOT+'frames/'+n,exist_ok=True); go(n,range(SL[n][1]-SL[n][0]) if not TT else [3,20],ROOT+('frames/{name}/{f:04d}.png' if not TT else '../bench/full_{name}_{f}.png'),int(os.environ.get('RW','1080')),int(os.environ.get('RH','1920')),int(os.environ.get('SPP','2' if n[:2] in('s2','s3','s4') else '3')))

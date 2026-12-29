@@ -114,8 +114,8 @@ def _(c):
         q=put(SIT,loc=a.seat,yaw=180,hp=-4-30*b,ut_p=2-13*b,fR=36+30*b,eR=50+48*b,oR=4+8*b,fL=36+18*b,eL=50+42*b,oL=4+10*b,hr=3*math.sin(t*30)*b,bz=-1.05+.05*b); a.pose(q)
         SF(a,open=kf(b,[(0,.95),(.4,.55),(1,.22)]),brow=.4+.6*b,ang=-.7*b,mo=.12+.55*b,mr=.75,mw=.8,red=clamp(b*1.5),py=-.4*b,blush=b*.6)
         # Decorar percebe
-        q=seq(x,[(.2,dict(hy=0,hp=0)),(.5,dict(hy=36,hp=2,ut_y=8),'b'),(.95,dict(hy=32,hp=4,ut_y=9)),(1.15,dict(hy=26,ut_y=16,fR=56,eR=70,oR=20,wR=-40,fL=52,eL=76,oL=10,wL=-40,bz=.10),'b'),(1.45,dict(hy=18,ut_y=16,fR=60,eR=62,oR=26,wR=-40,fL=56,eL=68,oL=14,wL=-40,bz=.05)),(1.75,dict(hy=28,ut_y=18,fR=62,eR=58,oR=22,wR=-40,fL=58,eL=64,oL=10,wL=-40,bz=.12))])
-        k=clamp((x-1.1)/.2); q=add(q,oR=10*k*math.sin(t*24),oL=10*k*math.sin(t*24+1),hy=7*k*math.sin(t*20)); base=dict(SIT); base['bz']=-1.05; r=add(base,**{k2:v for k2,v in q.items() if k2 not in('fR','fL','eR','eL','oR','oL')})
+        q=seq(x,[(.2,dict(hy=0,hp=0)),(.5,dict(hy=36,hp=2,ut_y=8),'b'),(.95,dict(hy=32,hp=4,ut_y=9)),(1.15,dict(hy=26,ut_y=16,fR=52,eR=104,oR=-4,wR=-20,fL=52,eL=104,oL=-6,wL=-20,bz=.10),'b'),(1.45,dict(hy=18,ut_y=16,fR=58,eR=98,oR=0,wR=-20,fL=56,eL=100,oL=-4,wL=-20,bz=.05)),(1.75,dict(hy=28,ut_y=18,fR=60,eR=96,oR=-2,wR=-20,fL=58,eL=98,oL=-6,wL=-20,bz=.12))])
+        k=clamp((x-1.1)/.2); q=add(q,oR=5*k*math.sin(t*24),oL=5*k*math.sin(t*24+1),hy=7*k*math.sin(t*20)); base=dict(SIT); base['bz']=-1.05; r=add(base,**{k2:v for k2,v in q.items() if k2 not in('fR','fL','eR','eL','oR','oL')})
         w=ease((x-.95)/.25); 
         for kk in('fR','fL','eR','eL','oR','oL'): r[kk]=lerp(SIT[kk],q.get(kk,SIT[kk]),w)
         d.pose(put(r,loc=d.seat,yaw=180)); o=kf(x,[(.3,1),(.5,1.45,'b'),(1.0,1.5),(1.2,1.8,'b')]); SF(d,open=o if x>.35 else blink(t+1,2),ps=kf(x,[(.3,1),(.6,.7),(1.2,.5)]),px=kf(x,[(.2,0),(.4,.8)]),brow=kf(x,[(.3,0),(.6,.8)]),smirk=0 if x>.3 else 1,grit=kf(x,[(1.0,0),(1.2,.9)]),curve=-.4,sweat=kf(x,[(.9,0),(1.2,1)]),sy=(t*.8)%1)
@@ -222,11 +222,11 @@ def _(c):
 def _(c):
     d,a,p,S=room2(0); D=DUR['s3d']; area('bk',(0,-6,8),(0,1,5),2,160,'c8d8ff')
     def u(t,T):
-        r=kf(t,[(.22,0),(.55,1,'b')]); hcam(c,t,kf(t,[(0,(0,8.4,3.9)),(D,(0,7.4,4.0),'l')]),(0,1,kf(t,[(0,4.1),(.6,4.7)])),31,f=3.6,focus=(0,.8,4.5))
+        r=kf(t,[(.22,0),(.55,1,'b')]); hcam(c,t,kf(t,[(0,(0,8.8,3.9)),(D,(0,8.2,4.0),'l')]),(0,1,kf(t,[(0,4.1),(.6,4.7)])),31,f=3.6,focus=(0,.8,4.5))
         p.pose(dict(loc=(0,.1,-3.4*(1-r)),yaw=180,ut_p=5,hp=8,fR=10,fL=10,oR=12,oL=12,eR=20,eL=20)); SF(p,open=.9,ang=1,brow=-.3,shade=.55,py=.5,curve=-.4)
         lk=kf(t,[(.72,0),(1.1,1)]); fz=clamp((t-.25)/.2); tr=math.sin(t*44)*fz
-        d.pose(dict(loc=(1.6,1.9,0),yaw=192,fR=lerp(40,30,fz),eR=lerp(30,95,fz),fL=6,eL=14,hy=kf(t,[(0,24),(.4,0),(.72,0),(1.2,44)]),hp=-12*lk,hr=.6*tr,ut_p=2,sq=1+.03*tr*0)); SF(d,open=kf(t,[(0,1.3),(.35,1.9,'b')]),ps=kf(t,[(0,.6),(.4,.38)]),px=kf(t,[(.4,0),(.7,.9)]),py=-.4*lk,brow=1.1,smirk=0,grit=kf(t,[(.2,0),(.4,.8)]),mo=0,sweat=1,sy=(t*.8)%1)
-        a.pose(dict(loc=(-1.6,1.9,0),yaw=168,fR=6,eR=14,fL=lerp(40,30,fz),eL=lerp(30,95,fz),hy=kf(t,[(0,-24),(.4,0),(.72,0),(1.2,-44)]),hp=-12*lk,hr=-.6*tr,ut_p=2)); SF(a,open=kf(t,[(0,1.2),(.4,1.5,'b')]),ps=.45,px=kf(t,[(.4,0),(.7,-.9)]),py=-.4*lk,brow=1,ang=-.5,curve=-.8,sweat=1,sy=(t*.8+.4)%1)
+        d.pose(dict(loc=(1.6,1.9,0),yaw=192,fR=lerp(40,30,fz),eR=lerp(30,95,fz),fL=-16,eL=10,hy=kf(t,[(0,24),(.4,0),(.72,0),(1.2,44)]),hp=-12*lk,hr=.6*tr,ut_p=2,sq=1+.03*tr*0)); SF(d,open=kf(t,[(0,1.3),(.35,1.9,'b')]),ps=kf(t,[(0,.6),(.4,.38)]),px=kf(t,[(.4,0),(.7,.9)]),py=-.4*lk,brow=1.1,smirk=0,grit=kf(t,[(.2,0),(.4,.8)]),mo=0,sweat=1,sy=(t*.8)%1)
+        a.pose(dict(loc=(-1.6,1.9,0),yaw=168,fR=30,eR=26,fL=lerp(40,30,fz),eL=lerp(30,95,fz),hy=kf(t,[(0,-24),(.4,0),(.72,0),(1.2,-44)]),hp=-12*lk,hr=-.6*tr,ut_p=2)); SF(a,open=kf(t,[(0,1.2),(.4,1.5,'b')]),ps=.45,px=kf(t,[(.4,0),(.7,-.9)]),py=-.4*lk,brow=1,ang=-.5,curve=-.8,sweat=1,sy=(t*.8+.4)%1)
     return u
 @shot('s3e')
 def _(c):
@@ -260,7 +260,7 @@ def weird(t):
 def stare(p,**k): SF(p,open=.95,ang=.2,**k)
 @shot('s4a')
 def _(c):
-    d,a,p,S=room3(8); D=DUR['s4a']
+    d,a,p,S=room3(7); D=DUR['s4a']
     def u(t,T):
         b=t/.5+.0; aim(c,kf(t,[(0,(-3.4,-12.4,10.0)),(D,(1.6,-10.2,9.0),'io')]),kf(t,[(0,(.1,8,4.0)),(D,(0,8,5.0))]),31,roll=kf(t,[(0,4),(D,0)]))
         p.pose(put(dance(b),loc=(0,6.2,.5),yaw=0)); SF(p,open=.95,ang=.3)
@@ -302,12 +302,12 @@ def _(c):
     def u(t,T):
         hcam(c,t,kf(t,[(0,(.4,8.6,4.0)),(Q,(-.2,7.9,4.1)),(Q+.15,(.1,7.0,4.2),'o'),(D,(-.2,6.7,4.3))]),kf(t,[(0,(-.3,.6,3.9)),(D,(-.35,.6,4.1))]),29,f=2.4,focus=(0,1,4.2))
         l=math.sin(t*2*math.pi*6.2); lw=kf(t,[(0,1),(Q+.5,1),(Q+.95,0)]); fz=kf(t,[(Q+.9,0),(Q+1.15,1,'b')])
-        q=mix(dict(ut_p=lerp(-10,16,.5+.5*math.sin(t*5)),hp=-14+5*l,bz=-.12+.05*l,kR=18,kL=18,lfR=12,lfL=12,fR=36,eR=104,oR=-8,fL=78,eL=6,oL=-22,hr=6*math.sin(t*6),hy=-20),dict(hy=0,hp=-2,fR=10,fL=14,eR=30,eL=36,oR=8,oL=8,ut_p=-4),1-lw)
+        q=mix(dict(ut_p=lerp(-10,16,.5+.5*math.sin(t*5)),hp=-14+5*l,bz=-.12+.05*l,kR=18,kL=18,lfR=12,lfL=12,fR=26,eR=112,oR=-20,fL=78,eL=6,oL=-22,hr=6*math.sin(t*6),hy=-20),dict(hy=0,hp=-2,fR=10,fL=14,eR=30,eL=36,oR=8,oL=8,ut_p=-4),1-lw)
         a.pose(put(q,loc=(-1.6,1.0,0),yaw=180)); lf=talk('a4',T,.95)
         if lw>.5: SF(a,open=0,curve=1,brow=.7,blush=.7,mo=max(.45,lf['mo'])*(.8+.2*l),mw=1.15,mr=0)
         else: SF(a,open=kf(t,[(Q+.8,.8),(Q+1.1,1.5,'b')]),ps=kf(t,[(Q+.9,1),(Q+1.1,.4)]),curve=-.7,brow=1.1,ang=-.6,sweat=fz,mo=0)
         k=kf(t,[(Q-.25,0),(Q,1,'b')]); el=kf(t,[(Q,0),(Q+.12,1,'b'),(Q+.35,.2),(Q+.62,0),(Q+.74,1,'b'),(Q+.95,.2)]); e2=kf(t,[(Q+1.0,0),(Q+1.25,1)])
-        q=mix(put(weird(t)[2],hr=0,lt_r=6*math.sin(t*9),ut_r=-8*math.sin(t*9)),dict(hy=34*(1-e2),hp=2,ut_y=16,fR=34,eR=100,oR=8,fL=30,eL=96,oL=14+34*el,ut_p=8,ut_r=-6*el),k); d.pose(put(q,loc=(1.5,1.0,0),yaw=180+8*k)); tk=talk('d4',T,.85) if t>Q else dict(mo=0,grit=.7)
+        q=mix(put(weird(t)[2],hr=0,oL=164+8*math.sin(t*19),eL=30,lt_r=6*math.sin(t*9),ut_r=-8*math.sin(t*9)),dict(hy=34*(1-e2),hp=2,ut_y=16,fR=34,eR=100,oR=8,fL=30,eL=96,oL=14+34*el,ut_p=8,ut_r=-6*el),k); d.pose(put(q,loc=(1.5,1.0,0),yaw=180+8*k)); tk=talk('d4',T,.85) if t>Q else dict(mo=0,grit=.7)
         SF(d,open=1.45,ps=.6,px=.8*k*(1-e2),brow=.5,ang=.5*k,smirk=0,sweat=1,sy=(t*.9)%1,curve=-.6,**tk)
         for i,s in enumerate(S): s.pose(put(weird(t)[2],loc=s.seat,yaw=180) if t<Q+.8 else mix(put(weird(Q+.8)[2],loc=s.seat,yaw=180),put(ATT,loc=s.seat,yaw=180),ease((t-Q-.8)/.25)))
     return u
@@ -397,7 +397,7 @@ def _(c):
     return u
 @shot('s6d')
 def _(c):
-    X=exterior(True); p=make_prof(); D=DUR['s6d']; W=X['wins']; p.pose(dict(loc=(0,19.75,9.05),yaw=0,oR=5,oL=5)); mid=[w for w in W if w[1]==0][0]; oth=[w for w in W if w[1]!=0]; oth.sort(key=lambda w:(-abs(w[1]),w[2])); SF(p,open=1.5,ps=.75,red=1,grin=1,shade=.95,brow=.5)
+    X=exterior(True); p=make_prof(); D=DUR['s6d']; W=X['wins']; p.pose(dict(loc=(0,60,-30))); mid=[w for w in W if w[1]==0][0]; oth=[w for w in W if w[1]!=0]; oth.sort(key=lambda w:(-abs(w[1]),w[2])); SF(p,open=1.5,ps=.75,red=1,grin=1,shade=.95,brow=.5)
     gm=mid[0]; b=gm.node_tree.nodes['Principled BSDF']; sil=mat('sil','060407',.9); lm=bpy.data.materials['lpl']; LP=[o for o in bpy.data.objects if o.name.startswith('lpp')]; pe=[(o,o.data.energy) for o in LP]; eg=bpy.data.materials['eglass']
     # silhueta com olhos acesos na janela central
     e=empty('sl',None,(0,18.70,12.2)); rbox('sb',1.9,.05,1.7,sil,e,(0,0,.35),b=.02,c=.02); rbox('sh',1.15,.05,1.25,sil,e,(0,-.01,1.75),b=.02,c=.02)

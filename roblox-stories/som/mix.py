@@ -3,7 +3,7 @@ import numpy as np,soundfile as sf,json,subprocess
 from scipy.signal import resample_poly
 from sfx import *; import sfx as X
 from timeline import SH,LINES,LN
-S0=dict(SH); D=60.0; N=int(D*SR)
+S0=dict(SH); D=61.0; N=int(D*SR)
 mus=np.zeros((N,2)); fx=np.zeros((N,2)); vo=np.zeros((N,2)); amb=np.zeros((N,2)); room=np.zeros((N,2)); hall=np.zeros((N,2))
 db=lambda v:10**(v/20)
 def put(bus,x,t,g=0,pan=0,send=None,sg=-12):
@@ -109,6 +109,7 @@ wet=rev(room,ir(.45,6500,.008))[:N]*.5+rev(hall,ir(1.9,4200,.02))[:N]*.55
 g=np.interp(np.arange(N)/SR,[0,1.9,2.0,60],[1]*4)
 out=mus*db(-3.0)*(1-.66*duck)[:,None]+(fx*db(1.5)+wet[:N])*(1-.42*duck)[:,None]+amb*(1-.5*duck)[:,None]
 dip=np.interp(np.arange(N)/SR,[24.1,24.2,25.6,25.75],[1,.6,.6,1]); out*=dip[:,None]
+fxs=(fx*db(1.5)+wet[:N])*(1-.28*duck)[:,None]+amb*(1-.4*duck)[:,None]; fxs*=dip[:,None]; sf.write('fxstem.wav',fxs[:int(60.6*SR)]*.7,SR,subtype='FLOAT'); sf.write('vozstem.wav',vo[:int(60.6*SR)]*.7,SR,subtype='FLOAT')
 out*=cut[:,None]; vo_w=vo*1.0
 mix=out+vo_w; sf.write('voz.wav',vo,SR); sf.write('fundo.wav',out,SR)
 f=np.ones(N); a0,b0=int(59.55*SR),int(59.8*SR); f[a0:b0]=np.linspace(1,0,b0-a0); f[b0:]=0; mix*=f[:,None]; mix=mix[:int(59.8*SR)]

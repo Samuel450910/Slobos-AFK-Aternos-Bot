@@ -32,10 +32,14 @@ for k,(col,ch) in C.items():
     L[-1][1]+=.28*(k!='a2'); EV+=L
 EV.sort(key=lambda e:e[0]); EV[0][0]=0.0
 for a,b in zip(EV,EV[1:]): a[1]=min(a[1],b[0])
+for e in EV:
+    if e[4]=='a1': e[1]=min(e[1],7.85)
+    if e[4]=='d3': e[1]=min(e[1],25.8)
+    if e[4]=='d4': e[1]=min(e[1],37.32)
 FT=skia.Typeface.MakeFromName('Inter',skia.FontStyle(900,5,skia.FontStyle.kUpright_Slant))
 def hx(h,a=255): return skia.Color(int(h[:2],16),int(h[2:4],16),int(h[4:],16),a)
 CY={'default':1385}
-def yfor(t): return 1385
+def yfor(t): return 1485 if 17.36<=t<18.0 else 1725 if 56.08<=t<56.6 else 1650 if 50.9<=t<56.08 else 1385
 def draw(t,W=1080,H=1920):
     e=next((e for e in EV if e[0]<=t<e[1]),None)
     if not e: return None
