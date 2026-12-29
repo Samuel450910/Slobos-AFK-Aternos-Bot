@@ -410,5 +410,5 @@ def _(c):
         for i,w in enumerate(oth): w[0].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value=3 if t<off+i*st else .0
         l=1 if t<off+1.0 else 0; lm.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value=9*l; eg.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value=3*l
         for o,en in pe: o.data.energy=en*l
-        m=1 if t<2.05 else 0; b.inputs['Emission Strength'].default_value=3*m; bpy.data.materials['T_sign'].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value=.12*l; ey.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value=30 if t<2.28 else 0; e.scale=(1,1,1) if t>.9 else (1e-3,)*3
+        m=1 if t<2.05 else 0; b.inputs['Emission Strength'].default_value=3*m; bpy.data.materials['T_sign'].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value=.12*l; ey.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value=30 if t<2.95 else 0; e.scale=(1,1,1) if t>.9 else (1e-3,)*3
     return u

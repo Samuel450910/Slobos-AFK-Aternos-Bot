@@ -14,7 +14,7 @@ Os scripts usam um caminho fixo para a pasta de trabalho: troque `/tmp/claude-0/
 pela sua pasta, com `proj/` = `cena/`, `audio/` = `audio/` e `mix/` = `som/`.
 
 1. `python3 proj/textures.py` gera as texturas.
-2. `blender -b -P proj/render.py -- full` renderiza os quadros (continua de onde parou).
+2. `blender -b -P proj/render.py -- full` renderiza os quadros (continua de onde parou). Depois, `blender -b -P proj/extra.py` faz os quadros extras do encerramento.
 3. `python3 mix/music.py` e `python3 mix/mix.py` geram vozes e efeitos; `rubberband -T 1.5` acelera `vozstem.wav` e `fxstem.wav` para `voz15.wav` e `fx15.wav`.
 4. `python3 mix/mix15.py` junta tudo com a música escolhida (`user_music.wav`, não incluída aqui) e `mix/final.sh` ajusta o volume.
 5. `python3 mix/post.py full video.mp4` aplica cor e legendas e gera a imagem em 1,5x (36 fps).
